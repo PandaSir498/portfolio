@@ -51,7 +51,7 @@ const endpoint = new Promise((resolve, reject) => {
     return result.result.value;
   };
   const closeModal = () => evaluate(`new Promise(resolve => {
-    if (!history.state?.portfolioProject) {document.querySelector('#modalClose').click(); resolve(); return;}
+    if (!history.state?.portfolioProjectEntry) {document.querySelector('#modalClose').click(); resolve(); return;}
     window.addEventListener('popstate', resolve, {once:true});
     document.querySelector('#modalClose').click();
   })`);
@@ -65,21 +65,50 @@ const endpoint = new Promise((resolve, reject) => {
   await send('Network.setBlockedURLs', { urls: ['http://*', 'https://*'] });
   // Keep gallery reveal transitions from shifting scroll measurements.
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  await send('Page.navigate', { url: pathToFileURL(path.join(__dirname, '..', 'index.html')).href });
-  for (let attempt = 0; attempt < 100; attempt++) {
-    if (await evaluate('document.querySelectorAll(".portfolio-card").length === 9')) break;
-    await new Promise(resolve => setTimeout(resolve, 100));
+  const homeUrl = pathToFileURL(path.join(__dirname, '..', 'index.html'));
+  const waitForPage = async path => {
+    const expected = new URL(path, homeUrl).href;
+    for (let attempt = 0; attempt < 100; attempt++) {
+      if (await evaluate(`location.href === ${JSON.stringify(expected)} && document.readyState === 'complete' && !!window.portfolioCampaign`)) return;
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    throw Error('Page did not load: ' + path);
+  };
+  const follow = async (selector, path) => {
+    await evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+    await waitForPage(path);
+  };
+  const pages = ['index.html', 'about.html', 'services.html', 'work.html', 'how-i-work.html', 'contact.html'];
+  await send('Page.navigate', {url: homeUrl.href});
+  await waitForPage('index.html');
+  for (const path of pages) {
+    if (path !== 'index.html') await follow(`.nav-links a[href="${path}"]`, path);
+    assert.equal(await evaluate('document.querySelectorAll("main h1").length'), 1);
+    for (const menu of ['.nav-links', '#navDrawer', '.footer-links']) {
+      assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${menu} a[href$=".html"]'), a => a.getAttribute('href'))`), pages);
+      assert.equal(await evaluate(`document.querySelector('${menu} [aria-current="page"]').getAttribute('href')`), path);
+    }
+    assert.deepEqual(await evaluate('Array.from(document.links).filter(link => link.hash && link.getAttribute("href").startsWith("#") && !document.getElementById(link.hash.slice(1))).map(link => link.href)'), []);
+    for (const width of [320, 360, 390, 430, 600, 601, 680, 768, 900, 901, 1024, 1280, 1440, 1920]) {
+      await send('Emulation.setDeviceMetricsOverride', {width, height:900, deviceScaleFactor:1, mobile:false});
+      assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Overflow on ' + path + ' at ' + width);
+      assert.ok(await evaluate('document.querySelector("main h1").getBoundingClientRect().top >= document.querySelector("#navbar").getBoundingClientRect().bottom'), 'Heading hidden on ' + path);
+    }
   }
-  console.log('Page loaded');
-  assert.equal(await evaluate('document.querySelectorAll(".portfolio-card").length'), 9);
+  await follow('.nav-logo', 'index.html');
+  await evaluate('location.hash = "about"');
+  await waitForPage('about.html');
+  await follow('.nav-logo', 'index.html');
+  await follow('.hero-ctas .btn-primary', 'work.html');
+  console.log('PASS: six standalone pages, responsive navigation, footer and home links.');
+  assert.equal(await evaluate('document.querySelectorAll(".portfolio-card").length'), 12);
   assert.equal(await evaluate('document.querySelectorAll(".portfolio-card.project-6").length'), 1);
   assert.equal(await evaluate('document.querySelectorAll(".portfolio-card.is-featured.is-spotlight").length'), 9);
-  assert.equal(await evaluate('document.querySelectorAll(".project-3, [data-category=Poster]").length'), 0);
-  assert.equal(await evaluate('document.querySelectorAll(".service-card").length'), 4);
+  assert.equal(await evaluate('document.querySelectorAll(".project-3").length'), 0);
+  assert.equal(await evaluate('document.querySelector("#posterHeading").textContent'), 'Poster Design');
+  assert.equal(await evaluate('document.querySelectorAll(".poster-grid .portfolio-card").length'), 3);
   assert.deepEqual(await evaluate('Array.from(document.links).filter(link => link.getAttribute("href").startsWith("#") && !document.getElementById(link.getAttribute("href").slice(1))).map(link => link.getAttribute("href"))'), []);
   assert.equal(await evaluate('document.querySelectorAll(".portfolio-card-overlay, .photo-placeholder-label, #testimonials, .realtime-feedback").length'), 0);
-  assert.equal(await evaluate(`document.querySelectorAll('#navbar a[href="#contact"]').length`), 1);
-  assert.equal(await evaluate(`document.querySelectorAll('#navDrawer a[href="#contact"]').length`), 1);
   assert.equal(await evaluate('getComputedStyle(document.querySelector("#navbar")).position'), 'fixed');
   await evaluate('window.scrollTo({top: 500, behavior: "instant"})');
   assert.ok(await evaluate('document.querySelector("#navbar").getBoundingClientRect().top === 0'));
@@ -90,9 +119,12 @@ const endpoint = new Promise((resolve, reject) => {
     const layout = await evaluate(`({ width: innerWidth, scroll: document.documentElement.scrollWidth, columns: getComputedStyle(document.querySelector('#portfolioGrid')).gridTemplateColumns.split(' ').length })`);
     assert.ok(layout.scroll <= width, `Overflow at ${width}: ${layout.scroll}`);
     assert.equal(layout.columns, width <= 600 ? 1 : 2);
-    assert.ok(await evaluate(`Array.from(document.querySelectorAll('.portfolio-card')).every(card => {const bounds = card.getBoundingClientRect(); const grid = document.querySelector('#portfolioGrid').getBoundingClientRect(); return Math.abs(bounds.width - grid.width) < 1 && getComputedStyle(card).gridTemplateColumns.split(' ').length === ${width <= 900 ? 1 : 2};})`), "Every featured card should span the gallery and adapt its content at " + width);
+    assert.ok(await evaluate(`Array.from(document.querySelectorAll('.portfolio-card.is-featured')).every(card => {const bounds = card.getBoundingClientRect(); const grid = document.querySelector('#portfolioGrid').getBoundingClientRect(); return Math.abs(bounds.width - grid.width) < 1 && getComputedStyle(card).gridTemplateColumns.split(' ').length === ${width <= 900 ? 1 : 2};})`), "Every featured card should span the gallery and adapt its content at " + width);
+    const posterRows = await evaluate(`new Set(Array.from(document.querySelectorAll('.poster-grid img'), img => img.offsetTop + img.closest('article').offsetTop)).size`);
+    assert.equal(posterRows, width <= 760 ? 3 : 1, 'Poster layout at ' + width);
   }
-  // Every project uses the featured layout and opens its complete artwork.
+  // Every project opens its complete artwork.
+  await send('Emulation.setDeviceMetricsOverride', {width:601, height:900, deviceScaleFactor:1, mobile:false});
   assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".portfolio-card")).slice(0, 2).map(card => card.dataset.id)'), ['7', '8']);
   for (const [id, title, image] of [
     [7, 'Everlast', 'assets/images/projects/Everlast Futuristic Brand Identity Board.png'],
@@ -104,20 +136,29 @@ const endpoint = new Promise((resolve, reject) => {
     [9, 'Monochrome Logofolio 2026', 'assets/images/projects/Monochrome Logofolio 2026.png'],
     [10, 'POD', 'assets/images/projects/POD luxury streetwear brand collage.png'],
     [6, 'Ray Inc.', 'assets/images/projects/Ray Inc. Brand Identity Board.png'],
+    [11, 'A New Chapter in Japan', 'assets/images/projects/A New Chapter in Japan.png'],
+    [12, 'BMW M4 Motorsport', 'assets/images/projects/Retro yellow BMW M4 motorsport poster.png'],
+    [13, 'Babu Bhaiya and the Final File', 'assets/images/projects/Babu Bhaiya and the Final File.png'],
   ]) {
     await evaluate(`document.querySelector('.project-${id}').scrollIntoView({block:'center', behavior:'instant'}); document.querySelector('.project-${id}').focus()`);
-    assert.equal(await evaluate(`(async () => {const image = document.querySelector('.project-${id} img'); image.loading = 'eager'; await image.decode(); return image.naturalWidth > 0;})()`), true);
+    assert.equal(await evaluate(`(async () => {
+      const image = document.querySelector('.project-${id} img');
+      image.loading = 'eager';
+      await image.decode();
+      return image.naturalWidth === Number(image.getAttribute('width')) && image.naturalHeight === Number(image.getAttribute('height'));
+    })()`), true, 'Artwork dimensions for ' + title);
     await evaluate(`document.querySelector('.project-${id}').click()`);
     assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), title);
     assert.equal(await evaluate('document.querySelector(".modal-hero-img-src").getAttribute("src")'), image);
     assert.equal(await evaluate('(async () => {await document.querySelector(".modal-hero-img-src").decode(); return true;})()'), true);
     assert.equal(await evaluate('document.querySelectorAll(".modal-process .process-step").length'), 4);
+    assert.ok(await evaluate('Array.from(document.querySelectorAll(".process-step-title")).every(el => el.scrollWidth <= el.clientWidth)'), 'Process heading overflow for ' + title);
     assert.equal(await evaluate('document.querySelector(".modal-results .modal-section-title").textContent'), 'Results');
     assert.equal(await evaluate('document.querySelector(".modal-hero-image-link").getAttribute("href")'), image);
     await closeModal();
     assert.equal(await evaluate('document.activeElement.dataset.id'), String(id));
   }
-  console.log('PASS: nine featured previews, full images, project details, and restored focus.');
+  console.log('PASS: nine featured previews, three posters, full images, project details, and restored focus.');
   // Mobile Back returns to the same gallery; Forward restores the earlier project view.
   await send('Emulation.setDeviceMetricsOverride', {width:375, height:900, deviceScaleFactor:1, mobile:true});
   await evaluate('document.querySelector(".project-5").scrollIntoView({block:"center", behavior:"instant"})');
@@ -150,13 +191,13 @@ const endpoint = new Promise((resolve, reject) => {
   await evaluate('document.querySelector(".project-7").click()');
   await evaluate('new Promise(resolve => {window.addEventListener("popstate", resolve, {once:true}); document.querySelector("#projectModal").click();})');
   assert.equal(await evaluate('document.querySelector("#projectModal").inert'), true);
-  assert.equal(await evaluate('document.querySelector("#service-poster-design a").getAttribute("href")'), '#contact');
   await evaluate('document.querySelector(".project-6").scrollIntoView({block:"center", behavior:"instant"})');
   await new Promise(resolve => setTimeout(resolve, 750));
   assert.equal(await evaluate('document.querySelector(".project-6").classList.contains("visible")'), true);
   console.log('PASS: earlier project view, mobile Back/Forward, gallery position, close/Escape/backdrop, theme, and focus.');
   // Drag the music card with real mouse and touch input; preserve the existing player.
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await follow('.nav-links a[href="about.html"]', 'about.html');
   await evaluate(`window.musicFrameBefore = document.querySelector('.music-player'); document.querySelector('.music-card').scrollIntoView({block:'center', behavior:'instant'})`);
   await new Promise(resolve => setTimeout(resolve, 750));
   const handlePoint = await evaluate(`(() => { const r = document.querySelector('.music-drag-handle').getBoundingClientRect(); return {x:r.left + 40, y:r.top + r.height/2}; })()`);
@@ -172,6 +213,8 @@ const endpoint = new Promise((resolve, reject) => {
   assert.ok(await evaluate(`document.querySelector('.music-card').getBoundingClientRect().top >= 12`));
   await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 568, deviceScaleFactor: 1, mobile: true });
   await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+  await evaluate(`document.querySelector('.music-drag-handle').dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowUp', shiftKey:true, bubbles:true}))`);
+  assert.ok(await evaluate('document.querySelector(".music-drag-handle").getBoundingClientRect().top >= document.querySelector("#navbar").getBoundingClientRect().bottom'));
   assert.ok(await evaluate(`(() => {const r = document.querySelector('.music-card').getBoundingClientRect();return r.left >= 12 && r.top >= 12 && r.right <= innerWidth - 12 && r.bottom <= innerHeight - 12;})()`));
   await evaluate(`document.querySelector('.music-reset').click()`);
   assert.equal(await evaluate(`document.querySelector('.music-card').classList.contains('is-floating')`), false);
@@ -198,16 +241,29 @@ const endpoint = new Promise((resolve, reject) => {
   await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
   assert.equal(await evaluate('document.querySelector("#navDrawer").inert'), false);
   assert.equal(await evaluate('document.body.style.overflow'), 'hidden');
-  assert.equal(await evaluate('document.activeElement.getAttribute("href")'), '#about');
+  assert.equal(await evaluate('document.activeElement.getAttribute("href")'), 'index.html');
   await evaluate('document.querySelector("#themeToggle").click()');
   assert.equal(await evaluate('document.querySelector("#navDrawer").classList.contains("open")'), true);
   await evaluate('document.querySelector("#themeToggle").click(); document.querySelector("#themeToggle").focus(); document.dispatchEvent(new KeyboardEvent("keydown", {key:"Tab", shiftKey:true}))');
-  assert.equal(await evaluate('document.activeElement.getAttribute("href")'), '#contact');
+  assert.equal(await evaluate('document.activeElement.getAttribute("href")'), 'contact.html');
   assert.equal(await evaluate('getComputedStyle(document.querySelector("#navDrawer")).visibility'), 'visible');
   await evaluate('document.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape"}))');
   assert.equal(await evaluate('document.querySelector("#navDrawer").inert'), true);
   assert.equal(await evaluate('document.body.style.overflow'), '');
-  await evaluate('document.querySelector("[data-category=Logo]").click()');
+  await evaluate('document.querySelector("#burgerBtn").click()');
+  await follow('#navDrawer a[href="services.html"]', 'services.html');
+  assert.equal(await evaluate('document.querySelectorAll(".service-card").length'), 4);
+  assert.equal(await evaluate('document.querySelector("#service-social-media-design a").getAttribute("href")'), 'contact.html');
+  await follow('#service-poster-design a', 'work.html?category=poster-design');
+  assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".portfolio-card"), card => card.dataset.id)'), ['11', '12', '13']);
+  await follow('[data-category=All]', 'work.html');
+  await follow('[data-category="Poster Design"]', 'work.html?category=poster-design');
+  assert.equal(await evaluate('document.querySelector(".filter-btn.active").dataset.category'), 'Poster Design');
+  await evaluate('document.querySelector(".project-12").dispatchEvent(new KeyboardEvent("keydown", {key:"Enter", bubbles:true}))');
+  assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), 'BMW M4 Motorsport');
+  await closeModal();
+  await follow('[data-category=Logo]', 'work.html?category=logo');
+  assert.equal(await evaluate('document.querySelector(".poster-section")'), null);
   assert.equal(await evaluate('document.querySelectorAll(".portfolio-card").length'), 6);
   assert.equal(await evaluate('document.querySelectorAll(".portfolio-card.project-10").length'), 1);
   assert.equal(await evaluate('document.querySelectorAll(".portfolio-card.project-6").length'), 1);
@@ -215,11 +271,11 @@ const endpoint = new Promise((resolve, reject) => {
   assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), 'Ray Inc.');
   assert.equal(await evaluate('document.querySelector(".modal-hero-img-src").getAttribute("src")'), 'assets/images/projects/Ray Inc. Brand Identity Board.png');
   await closeModal();
-  await evaluate('document.querySelector("[data-category=Branding]").click()');
+  await follow('[data-category=Branding]', 'work.html?category=branding');
   assert.equal(await evaluate('document.querySelectorAll(".portfolio-card").length'), 7);
   assert.equal(await evaluate('document.querySelectorAll(".portfolio-card.project-10").length'), 1);
   assert.equal(await evaluate('document.querySelectorAll(".portfolio-card.project-6").length'), 1);
-  assert.equal(await evaluate('document.activeElement.dataset.category'), 'Branding');
+  assert.equal(await evaluate('document.querySelector(".filter-btn[aria-current]").dataset.category'), 'Branding');
   await evaluate('document.querySelector(".project-1").focus()');
   assert.equal(await evaluate('document.querySelector(".project-1").classList.contains("visible")'), true);
   await evaluate('document.querySelector(".portfolio-card.project-5").focus(); document.querySelector(".portfolio-card.project-5").click()');
@@ -233,9 +289,24 @@ const endpoint = new Promise((resolve, reject) => {
   assert.equal(await evaluate('document.querySelector("#portfolio").inert'), false);
   await evaluate('document.querySelector("#themeToggle").click()');
   assert.equal(await evaluate('document.documentElement.dataset.theme'), 'dark');
+  await send('Page.navigate', {url:new URL('index.html?project=bmw-m4-motorsport#portfolio', homeUrl).href});
+  await waitForPage('work.html?project=bmw-m4-motorsport');
+  assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), 'BMW M4 Motorsport');
+  await closeModal();
+  assert.equal(await evaluate('document.activeElement.dataset.id'), '12');
+  assert.ok(await evaluate('document.activeElement.getBoundingClientRect().top < innerHeight && document.activeElement.getBoundingClientRect().bottom > document.querySelector("#navbar").offsetHeight'));
+  await waitForPage('work.html');
+  await send('Page.navigate', {url:new URL('index.html#contact', homeUrl).href});
+  await waitForPage('contact.html');
+  assert.equal(await evaluate('document.documentElement.dataset.theme'), 'dark');
   await evaluate('document.querySelector("#themeToggle").click()');
   await evaluate('document.querySelector("#contactForm").requestSubmit()');
   assert.equal(await evaluate('document.activeElement.id'), 'fname');
+  await evaluate('document.querySelector("#lname").dispatchEvent(new Event("input"))');
+  assert.ok(await evaluate('document.querySelector("#fname").nextElementSibling === document.querySelector("#formStatus") && document.querySelector("#formStatus").offsetHeight > 0'));
+  await evaluate('document.querySelector("#fname").dispatchEvent(new Event("input"))');
+  assert.equal(await evaluate('document.querySelector("#formStatus").offsetHeight'), 0);
+  assert.equal(await evaluate('document.querySelector("#fname").hasAttribute("aria-invalid")'), false);
   await evaluate(`for (const [id,value] of Object.entries({fname:'Test',lname:'User',email:'test@example.com',message:'Please design a logo for my new business.'})) document.getElementById(id).value=value; document.querySelector('#contactForm').requestSubmit()`);
   assert.ok((await evaluate('document.querySelector("#formStatus").textContent')).includes('unavailable'));
   await evaluate(`window.emailjs = {send: () => {throw new Error('Simulated service failure')}}; document.querySelector('#contactForm').requestSubmit()`);
@@ -248,9 +319,29 @@ const endpoint = new Promise((resolve, reject) => {
   assert.equal(await evaluate('Array.from(document.querySelectorAll("#contactForm input, #contactForm textarea, #contactForm select")).every(field => !field.disabled)'), true);
   assert.ok((await evaluate('document.querySelector("#formStatus").textContent')).includes('successfully'));
   assert.equal(await evaluate('document.querySelector("#fname").value'), '');
+  // Simulate a delayed provider response after the user has started a new draft.
+  await evaluate('sessionStorage.removeItem("portfolio-inquiry-sent-at")');
+  await send('Page.navigate', {url:new URL('contact.html?test=delayed', homeUrl).href});
+  await waitForPage('contact.html?test=delayed');
+  await evaluate(`(() => {
+    for (const [id,value] of Object.entries({fname:'Test',lname:'User',email:'test@example.com',message:'Please design a logo for my new business.'})) document.getElementById(id).value=value;
+    window.sendCount = 0;
+    window.emailjs = {send: () => { window.sendCount++; return new Promise(resolve => { window.finishSend = resolve; }); }};
+    const timeout = window.setTimeout;
+    window.setTimeout = (fn, ms) => timeout(fn, ms === 20000 ? 0 : ms);
+    document.querySelector('#contactForm').requestSubmit();
+    window.setTimeout = timeout;
+    return new Promise(resolve => timeout(resolve, 20));
+  })()`);
+  assert.ok((await evaluate('document.querySelector("#formStatus").textContent')).includes('could not be confirmed'));
+  await evaluate('document.querySelector("#message").value = "New draft"; document.querySelector("#contactForm").requestSubmit()');
+  assert.equal(await evaluate('window.sendCount'), 1);
+  await evaluate('window.finishSend(); new Promise(resolve => setTimeout(resolve, 0))');
+  assert.equal(await evaluate('document.querySelector("#message").value'), 'New draft');
+  assert.ok((await evaluate('document.querySelector("#formStatus").textContent')).includes('earlier message was sent'));
   assert.deepEqual(runtimeErrors, []);
   console.log('PASS: cleanup, drawer scroll/focus, duplicate-submit prevention, no runtime exceptions.');
-  console.log('PASS: assets, nine viewport sizes, filters, drawer, modal focus, theme, validation, unavailable service, failed and successful submission.');
+  console.log('PASS: assets, 14 page widths, filters, drawer, modal focus, theme, validation, unavailable service, failed, delayed and successful submissions.');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => {
   clearTimeout(timer);
   socket?.close();

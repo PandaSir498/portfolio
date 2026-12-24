@@ -11,13 +11,13 @@ const SERVICES_DATA = [
   },
   {
     num: '03',
-    title: 'Social Media Design', category: 'Poster',
+    title: 'Social Media Design', category: 'Social Media',
     desc: 'Graphics for social media posts, stories, announcements, and promotions.',
   },
   
   {
     num: '04',
-    title: 'Poster Design', category: 'Poster',
+    title: 'Poster Design', category: 'Poster Design',
     desc: 'Posters for events, products, and campaigns, designed for print or digital sharing.',
   },
   
@@ -37,6 +37,7 @@ const PROJECT_DATA = [
     client: 'Everlast',
     role: 'Logo + Brand Identity',
     image: 'assets/images/projects/Everlast Futuristic Brand Identity Board.png',
+    width: 1024, height: 1536,
     colors: ['#000000', '#1A1A1A', '#F5F5F5', '#A7A7A7'],
     colorNames: ['Pure Black', 'Charcoal', 'Off White', 'Silver Gray'],
     process: [
@@ -58,6 +59,7 @@ const PROJECT_DATA = [
     client: 'Flash',
     role: 'Logo + Brand Identity',
     image: 'assets/images/projects/flash full branding.png',
+    width: 1672, height: 941,
     colors: ['#39FF14', '#0D0D0D', '#1A1A1A', '#FFFFFF'],
     colorNames: ['Electric Green', 'Deep Black', 'Neutral Gray', 'White'],
     process: [
@@ -77,6 +79,7 @@ const PROJECT_DATA = [
     client: 'ELGATO',
     role: 'Brand Identity',
     image: 'assets/images/projects/elgato-brand-identity.png', darkImage: 'assets/images/projects/elgato-brand-identity-dark.png',
+    width: 1448, height: 1086,
     colors: ['#FFE0C1', '#132A28', '#304359', '#F7F3EA'],
     colorNames: ['Peach', 'Deep Ink', 'Navy', 'Warm Cream'],
     process: [
@@ -96,6 +99,7 @@ const PROJECT_DATA = [
     client: 'Bold Lobo',
     role: 'Brand Identity',
     image: 'assets/images/projects/bold-lobo-brandboard.png', darkImage: 'assets/images/projects/bold-lobo-brandboard-dark.png',
+    width: 1700, height: 3260,
     colors: ['#0D0D0D', '#FCD903', '#F5F5F5', '#A3C9CC'],
     colorNames: ['Midnight Black', 'Signal Yellow', 'Cloud White', 'Powder Blue'],
     process: [
@@ -115,6 +119,7 @@ const PROJECT_DATA = [
     client: 'Curve',
     role: 'Logo + Visual Identity',
     image: 'assets/images/projects/curve-brandboard.png', darkImage: 'assets/images/projects/curve-brandboard-dark.png',
+    width: 1700, height: 3411,
     colors: ['#C61414', '#360A0A', '#EAE6DD'],
     colorNames: ['Curve Red', 'Deep Maroon', 'Warm Cream'],
     process: [
@@ -134,6 +139,7 @@ const PROJECT_DATA = [
     client: 'NEXORA',
     role: 'Brand Identity',
     image: 'assets/images/projects/nexora-branding.png',
+    width: 2048, height: 1237,
     colors: ['#0E1E25', '#53CCBB', '#3498da', '#E6C372', '#F2F1F1'],
     colorNames: ['Ink', 'Teal', 'Blue', 'Gold', 'Cream'],
     process: [
@@ -155,6 +161,7 @@ const PROJECT_DATA = [
     client: 'Ray Inc.',
     role: 'Logo + Brand Identity',
     image: 'assets/images/projects/Ray Inc. Brand Identity Board.png',
+    width: 1024, height: 1536,
     colors: ['#F2FF21', '#0F3A4A', '#E8ECFF'],
     colorNames: ['Ray Yellow', 'Ray Blue', 'Light Gray'],
     process: [
@@ -176,6 +183,7 @@ const PROJECT_DATA = [
     client: 'POD',
     role: 'Logo + Brand Identity',
     image: 'assets/images/projects/POD luxury streetwear brand collage.png',
+    width: 1086, height: 1448,
     colors: ['#65277D', '#947D73', '#E5D6BF', '#111111'],
     colorNames: ['Purple', 'Taupe', 'Cream', 'Black'],
     process: [
@@ -195,12 +203,79 @@ const PROJECT_DATA = [
     client: 'ORIVEX, Pod, YAX & Pine',
     role: 'Logo Design',
     image: 'assets/images/projects/Monochrome Logofolio 2026.png',
+    width: 1086, height: 1448,
     colors: ['#000000', '#FFFFFF'],
     colorNames: ['Black', 'White'],
     process: [
       { title: 'Visual Direction', desc: 'A monochrome presentation focused on the form and typography of each identity.' },
       { title: 'Logo Collection', desc: 'ORIVEX pairs a radial symbol with a wide wordmark; Pod uses bold lettering; YAX combines a flowing symbol with rounded type; Pine pairs curved forms with a clear wordmark.' },
       { title: 'Presentation', desc: 'Four logos arranged in a consistent grid with white marks on a black background.' },
+    ],
+  },
+  {
+    id: 11,
+    slug: 'a-new-chapter-in-japan',
+    title: 'A New Chapter in Japan',
+    category: 'Poster Design',
+    overview: 'A study abroad poster for Folio pairs a student in a red jacket with a black-and-white view of Tokyo and Mount Fuji.',
+    concept: 'The red sun behind the student echoes the Japanese flag. Its curve follows the outline of her head and shoulders.',
+    results: 'The poster pairs a study abroad invitation with three services and a direct prompt to message Folio.',
+    year: '2026',
+    client: 'Folio Education Consultancy',
+    role: 'Poster Design',
+    image: 'assets/images/projects/A New Chapter in Japan.png',
+    alt: 'Study in Japan poster with a student in red, Tokyo Tower and Mount Fuji.',
+    width: 1122, height: 1402,
+    colors: ['#F8E8D3', '#D52813', '#090806'],
+    colorNames: ['Cream', 'Vermilion', 'Ink'],
+    process: [
+      { title: 'Composition', desc: 'The student overlaps the skyline and the lower edge of the headline, linking the two halves of the poster.' },
+      { title: 'Typography', desc: 'The word Japan fills the width of the page, with Study in set just above it.' },
+      { title: 'Call to action', desc: 'A red box beside the service list repeats the color of the jacket and highlights the message prompt.' },
+    ],
+  },
+  {
+    id: 12,
+    slug: 'bmw-m4-motorsport',
+    title: 'BMW M4 Motorsport',
+    category: 'Poster Design',
+    overview: 'A yellow BMW M4, bold type and grainy cream paper give this track day poster the look of a vintage race print.',
+    concept: 'Three racing stripes sweep from the bottom left to the top right, tracing a path through the poster behind the car.',
+    results: 'The finished poster frames the car between oversized model lettering and a small track diagram.',
+    year: '2026',
+    client: 'BMW',
+    role: 'Poster Design',
+    image: 'assets/images/projects/Retro yellow BMW M4 motorsport poster.png',
+    alt: 'Rear view of a yellow BMW M4 over diagonal blue and red racing stripes.',
+    width: 1024, height: 1536,
+    colors: ['#FBE8C5', '#F5DA09', '#1B3453', '#EB321E'],
+    colorNames: ['Cream', 'Racing Yellow', 'Navy', 'Red'],
+    process: [
+      { title: 'Perspective', desc: 'A low rear three-quarter view puts the spoiler, tires and exhausts in the foreground.' },
+      { title: 'Typography', desc: 'Heavy black lettering anchors the top left. A checkered motif introduces the smaller Motorsport line.' },
+      { title: 'Details', desc: 'The number on the door matches the grid number beside the track outline.' },
+    ],
+  },
+  {
+    id: 13,
+    slug: 'babu-bhaiya-and-the-final-file',
+    title: 'Babu Bhaiya and the Final File',
+    category: 'Poster Design',
+    overview: 'Babu Bhaiya reacts to a file named Final_v27.psd in a poster about the many versions of a supposedly final design.',
+    concept: 'The question reads like a line of dialogue. The file icon gives viewers a clue to what sparked the reaction.',
+    results: 'The poster puts the punchline in the filename, with the oversized word FINAL setting up the joke.',
+    year: '2026',
+    client: 'RareForm Creative',
+    role: 'Poster Design',
+    image: 'assets/images/projects/Babu Bhaiya and the Final File.png',
+    alt: 'Babu Bhaiya gesturing at a Final_v27.psd file icon beneath a yellow FINAL headline.',
+    width: 1122, height: 1402,
+    colors: ['#660400', '#FFC300', '#FFFFFF', '#111111'],
+    colorNames: ['Deep Red', 'Golden Yellow', 'White', 'Black'],
+    process: [
+      { title: 'Expression', desc: 'The raised hand leads the eye toward the file icon, while question marks emphasize the puzzled look.' },
+      { title: 'Lettering', desc: 'White handwritten lines surround the block letters of FINAL, giving the question a conversational rhythm.' },
+      { title: 'Contrast', desc: 'A yellow outline separates the black-and-white portrait from the dark red background.' },
     ],
   },
 ];
@@ -240,7 +315,7 @@ const setupCampaignAttribution = () => {
 
 const projectFromUrl = () => {
   const slug = new URLSearchParams(location.search).get('project');
-  return PROJECT_DATA.find(project => (project.slug || String(project.id)) === slug);
+  return PROJECT_DATA.find(project => project.slug === slug || String(project.id) === slug);
 };
 
 function q(selector, target = document) {
@@ -264,8 +339,13 @@ const elements = {
   formStatus: q('#formStatus'),
 };
 
+const categories = ['All', ...new Set(PROJECT_DATA.flatMap(project => project.categories || [project.category]))];
+const categorySlug = category => category.toLowerCase().replace(/\s+/g, '-');
+const workLink = category => category === 'All' ? 'work.html' : `work.html?category=${categorySlug(category)}`;
+const requestedCategory = new URLSearchParams(location.search).get('category');
+const activeCategory = categories.find(category => categorySlug(category) === requestedCategory) || 'All';
+
 const state = {
-  activeCategory: 'All',
   modalTrigger: null,
   backgroundElements: [],
   previousOverflow: '',
@@ -312,6 +392,16 @@ const applyTheme = (theme, persist = true) => {
 const setupThemeToggle = () => {
   if (!elements.themeToggle) return;
   applyTheme(document.documentElement.dataset.theme, false);
+  // Back/Forward can restore an older page without rerunning its startup script.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    try {
+      const saved = localStorage.getItem('portfolio-theme');
+      if (saved && saved !== document.documentElement.dataset.theme) applyTheme(saved, false);
+    } catch {
+      // Keep the current theme if storage is disabled.
+    }
+  });
   elements.themeToggle.addEventListener('click', () => {
     const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     applyTheme(nextTheme);
@@ -323,13 +413,13 @@ const renderServices = () => {
   elements.servicesGrid.innerHTML = SERVICES_DATA.map(service => {
     // Create a slug from the title for the id attribute
     const slug = 'service-' + service.title.toLowerCase().replace(/\s+/g, '-');
-    const hasWork = PROJECT_DATA.some(project => (project.categories || [project.category]).includes(service.category));
-    const linkAttributes = hasWork ? `href="#portfolio" data-service-category="${service.category}"` : 'href="#contact"';
+    const hasWork = categories.includes(service.category);
+    const href = hasWork ? workLink(service.category) : 'contact.html';
     return `
     <article class="service-card" id="${slug}">
       <span class="service-number">${service.num}</span>
-      <h3 class="service-title"><a ${linkAttributes}>${service.title}</a></h3>
-      <p class="service-desc">${service.desc}</p><a ${linkAttributes} class="service-arrow" aria-label="${hasWork ? 'View' : 'Discuss'} ${service.title}${hasWork ? ' work' : ''}">&#8599;</a>
+      <h3 class="service-title"><a href="${href}">${service.title}</a></h3>
+      <p class="service-desc">${service.desc}</p><a href="${href}" class="service-arrow" aria-label="${hasWork ? 'View' : 'Discuss'} ${service.title}${hasWork ? ' work' : ''}">&#8599;</a>
     </article>
   `;
   }).join('');
@@ -337,29 +427,50 @@ const renderServices = () => {
 
 const renderFilters = () => {
   if (!elements.filterBar) return;
-  const categories = ['All', ...new Set(PROJECT_DATA.flatMap(project => project.categories || [project.category]))];
+  if (activeCategory !== 'All') document.title = `${activeCategory} | ${document.title}`;
   elements.filterBar.innerHTML = categories.map(category => `
-    <button type="button" class="filter-btn ${state.activeCategory === category ? 'active' : ''}" aria-pressed="${state.activeCategory === category}" data-category="${category}">
+    <a href="${workLink(category)}" class="filter-btn ${activeCategory === category ? 'active' : ''}" ${activeCategory === category ? 'aria-current="page"' : ''} data-category="${category}">
       ${category}
-    </button>
+    </a>
   `).join('');
 };
 
+const renderPosterSection = posters => `
+  <section class="poster-section" aria-labelledby="posterHeading">
+    <h3 id="posterHeading">Poster Design</h3>
+    <div class="poster-grid">
+      ${posters.map(project => `
+        <article class="portfolio-card reveal project-${project.id}" style="--poster-ratio:${project.width / project.height}" data-id="${project.id}" tabindex="0" role="button" aria-label="View project ${project.title}">
+          <div class="portfolio-card-bg">
+            <img class="portfolio-card-img" src="${project.image}" alt="${project.alt}" width="${project.width}" height="${project.height}" loading="lazy" decoding="async" />
+          </div>
+          <div class="pcard-strip">
+            <h4 class="pcard-title">${project.title}</h4>
+            <span class="pcard-arrow" aria-hidden="true">&#8599;</span>
+          </div>
+        </article>
+      `).join('')}
+    </div>
+  </section>
+`;
+
 const renderProjects = () => {
   if (!elements.portfolioGrid) return;
-  const projects = PROJECT_DATA.filter(project => state.activeCategory === 'All' || (project.categories || [project.category]).includes(state.activeCategory));
+  const projects = PROJECT_DATA.filter(project => activeCategory === 'All' || (project.categories || [project.category]).includes(activeCategory));
 
   if (!projects.length) {
     elements.portfolioGrid.innerHTML = '<p class="section-label">No projects found in this category.</p>';
     return;
   }
 
-  elements.portfolioGrid.innerHTML = projects.map(project => {
+  const posters = projects.filter(project => project.category === 'Poster Design');
+  const featured = projects.filter(project => project.category !== 'Poster Design');
+  const featuredMarkup = featured.map(project => {
     const categoryLabel = (project.categories || [project.category]).join(' &amp; ');
     return `
     <article class="portfolio-card reveal is-featured is-spotlight project-${project.id}" data-id="${project.id}" tabindex="0" role="button" aria-label="View project ${project.title}">
       <div class="portfolio-card-bg">
-        <img class="portfolio-card-img" src="${getProjectImage(project)}" data-light-src="${project.image}" data-dark-src="${project.darkImage || project.image}" alt="${project.title} ${project.category} design" loading="lazy" decoding="async" />
+        <img class="portfolio-card-img" src="${getProjectImage(project)}" width="${project.width}" height="${project.height}" data-light-src="${project.image}" data-dark-src="${project.darkImage || project.image}" alt="${project.title} ${project.category} design" loading="lazy" decoding="async" />
       </div>
       <div class="pcard-strip">
         <div>
@@ -372,7 +483,7 @@ const renderProjects = () => {
     </article>
   `;
   }).join('');
-  setupRevealAnimations();
+  elements.portfolioGrid.innerHTML = featuredMarkup + (posters.length ? renderPosterSection(posters) : '');
 };
 
 const openProjectModal = (projectId, fromHistory = false) => {
@@ -393,7 +504,7 @@ const openProjectModal = (projectId, fromHistory = false) => {
     </div>
   `).join('');
 
-  const caseStudySteps = [project.process[0], { title: 'Concept', desc: project.overview }, ...project.process.slice(1)];
+  const caseStudySteps = [project.process[0], { title: 'Concept', desc: project.concept || project.overview }, ...project.process.slice(1)];
   const processMarkup = caseStudySteps.map((step, index) => `
     <article class="process-step">
       <span class="process-step-number">0${index + 1}</span>
@@ -411,7 +522,7 @@ const openProjectModal = (projectId, fromHistory = false) => {
       <div class="modal-hero-img" ${hasImage ? '' : `style="background: linear-gradient(135deg, ${project.colors[0]}, ${project.colors[1]});"`}>
         ${hasImage ? `
           <a class="modal-hero-image-link" href="${getProjectImage(project)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${project.title} image in new tab">
-            <img class="modal-hero-img-src" src="${getProjectImage(project)}" data-light-src="${project.image}" data-dark-src="${project.darkImage || project.image}" alt="${project.title} ${project.category} project image" />
+            <img class="modal-hero-img-src" src="${getProjectImage(project)}" width="${project.width}" height="${project.height}" data-light-src="${project.image}" data-dark-src="${project.darkImage || project.image}" alt="${project.alt || project.title + ' ' + project.category + ' project image'}" />
           </a>
         ` : ''}
         <div class="modal-visual-meta"><span>Project · ${String(PROJECT_DATA.indexOf(project) + 1).padStart(2, '0')}</span><span>${hasImage ? 'Open image ↗' : project.category}</span></div>
@@ -443,7 +554,7 @@ const openProjectModal = (projectId, fromHistory = false) => {
   `;
 
   closeDrawer();
-  state.modalTrigger = q(`.portfolio-card[data-id="${project.id}"]`) || document.activeElement;
+  state.modalTrigger = q(`.portfolio-card[data-id="${project.id}"]`) || q('.filter-btn.active');
   state.previousOverflow = document.body.style.overflow;
   state.backgroundElements = Array.from(document.body.children)
     .filter(element => element !== elements.projectModal && !['SCRIPT', 'STYLE'].includes(element.tagName))
@@ -482,6 +593,7 @@ const requestCloseProjectModal = () => {
     url.searchParams.delete('project');
     const { portfolioProject, portfolioProjectEntry, ...rest } = history.state || {};
     history.replaceState(rest, '', url);
+    state.modalTrigger?.scrollIntoView({ block: 'center', behavior: 'instant' });
   }
 };
 
@@ -543,18 +655,6 @@ const setupInteractions = () => {
     if (PROJECT_DATA.some(project => project.id === projectId)) openProjectModal(projectId, true);
     else closeProjectModal();
   });
-  elements.servicesGrid?.addEventListener('click', event => {
-    const link = event.target.closest('a[data-service-category]');
-    if (!link) return;
-    state.activeCategory = link.dataset.serviceCategory;
-    renderFilters();
-    renderProjects();
-    const heading = q('.portfolio-heading');
-    if (heading) {
-      heading.setAttribute('tabindex', '-1');
-      heading.focus({ preventScroll: true });
-    }
-  });
   if (elements.burgerBtn && elements.navDrawer) {
     elements.burgerBtn.addEventListener('click', () => {
       if (elements.navDrawer.classList.contains('open')) {
@@ -569,17 +669,6 @@ const setupInteractions = () => {
       elements.burgerBtn.setAttribute('aria-expanded', 'true');
       elements.burgerBtn.setAttribute('aria-label', 'Close navigation menu');
       q('a', elements.navDrawer)?.focus();
-    });
-  }
-
-  if (elements.filterBar) {
-    elements.filterBar.addEventListener('click', event => {
-      const button = event.target.closest('.filter-btn');
-      if (!button) return;
-      state.activeCategory = button.dataset.category || 'All';
-      renderFilters();
-      renderProjects();
-      qa('.filter-btn', elements.filterBar).find(item => item.dataset.category === state.activeCategory)?.focus();
     });
   }
 
@@ -652,7 +741,8 @@ const setupInteractions = () => {
   });
 
   if (elements.contactForm && elements.formStatus) {
-    let sending = false;
+    const submitButton = q('button[type="submit"]', elements.contactForm);
+    const statusContainer = elements.formStatus.parentElement;
     let pendingDelivery = null;
     let lastSubmittedAt = 0;
     const cooldownKey = 'portfolio-inquiry-sent-at';
@@ -673,7 +763,8 @@ const setupInteractions = () => {
 
     elements.contactForm.addEventListener('submit', event => {
       event.preventDefault();
-      if (sending || q('button[type="submit"]', elements.contactForm)?.disabled) return;
+      if (submitButton.disabled) return;
+      statusContainer.append(elements.formStatus);
       if (pendingDelivery) {
         showFormMessage('Your previous submission is still pending. Please email me directly before trying again.', false);
         return;
@@ -683,6 +774,7 @@ const setupInteractions = () => {
         field.removeAttribute('aria-describedby');
       });
       const invalidField = (field, message) => {
+        field.after(elements.formStatus);
         showFormMessage(message, false);
         field.setAttribute('aria-invalid', 'true');
         field.setAttribute('aria-describedby', 'formStatus');
@@ -739,16 +831,19 @@ const setupInteractions = () => {
         showFormMessage('The contact service is unavailable. Please email me directly instead.', false);
         return;
       }
-      const submitButton = q('button[type="submit"]', elements.contactForm);
-      const originalButtonMarkup = submitButton?.innerHTML;
+      const originalButtonMarkup = submitButton.innerHTML;
       const fields = qa('input, textarea, select', elements.contactForm).filter(field => !field.disabled);
-      sending = true;
+      const submittedValues = fields.map(field => field.value);
       elements.contactForm.setAttribute('aria-busy', 'true');
       fields.forEach(field => { field.disabled = true; });
-      if (submitButton) {
-        submitButton.disabled = true;
-        submitButton.textContent = 'Sending message…';
-      }
+      submitButton.disabled = true;
+      submitButton.textContent = 'Sending message…';
+      const enableForm = () => {
+        elements.contactForm.removeAttribute('aria-busy');
+        fields.forEach(field => { field.disabled = false; });
+        submitButton.disabled = false;
+        submitButton.innerHTML = originalButtonMarkup;
+      };
       const campaign = { ...campaignAttribution };
       const campaignLines = CAMPAIGN_KEYS.filter(key => campaign[key]).map(key => `${key}: ${campaign[key]}`);
       const enquirySummary = [
@@ -781,49 +876,37 @@ const setupInteractions = () => {
           }
         ));
       pendingDelivery = delivery;
+      // Allow editing after a timeout, but keep listening for the original result.
+      const deliveryTimer = setTimeout(() => {
+        enableForm();
+        showFormMessage('Delivery could not be confirmed. Please email me directly before trying again.', false);
+      }, 20000);
       delivery.then(() => {
-        pendingDelivery = null;
         lastSubmittedAt = Date.now();
         try { sessionStorage.setItem(cooldownKey, String(lastSubmittedAt)); } catch {}
         window.dispatchEvent(new CustomEvent('portfolio:inquiry-sent', { detail: { ...campaign } }));
-      }, () => { pendingDelivery = null; });
-      let deliveryTimer;
-      Promise.race([delivery, new Promise((resolve, reject) => {
-        deliveryTimer = setTimeout(() => {
-          const error = new Error('Delivery could not be confirmed');
-          error.deliveryUnconfirmed = true;
-          reject(error);
-        }, 20000);
-      })])
-        .then(() => {
-          showFormMessage('✓ Message sent successfully!', true);
-
-          elements.contactForm.reset();
-        })
-        .catch(error => {
-          console.error('EmailJS send error:', error);
-          showFormMessage(error?.deliveryUnconfirmed
-            ? 'Delivery could not be confirmed. Please email me directly before trying again.'
-            : 'Unable to send your message right now. Please try again or email me directly.', false);
-        })
-        .finally(() => {
-          clearTimeout(deliveryTimer);
-          sending = false;
-          elements.contactForm.removeAttribute('aria-busy');
-          fields.forEach(field => { field.disabled = false; });
-          if (submitButton) {
-            submitButton.disabled = false;
-            submitButton.innerHTML = originalButtonMarkup;
-          }
-        });
+        const changed = fields.some((field, index) => field.value !== submittedValues[index]);
+        if (!changed) elements.contactForm.reset();
+        showFormMessage(changed ? 'Your earlier message was sent. Your new edits are still here.' : '✓ Message sent successfully!');
+      }, error => {
+        console.error('EmailJS send error:', error);
+        showFormMessage('Unable to send your message right now. Please try again or email me directly.', false);
+      }).finally(() => {
+        clearTimeout(deliveryTimer);
+        pendingDelivery = null;
+        enableForm();
+      });
     });
 
-    // Clear the previous submission status when the enquiry changes.
+    submitButton.disabled = false;
+    // Keep a field error visible until that field is edited.
     qa('input, textarea, select', elements.contactForm).forEach(input => {
       input.addEventListener('input', () => {
+        if (elements.formStatus.parentElement !== statusContainer && !input.hasAttribute('aria-invalid')) return;
         input.removeAttribute('aria-invalid');
         input.removeAttribute('aria-describedby');
         elements.formStatus.classList.remove('visible');
+        elements.formStatus.textContent = '';
       });
     });
   }
@@ -844,9 +927,10 @@ const setupMovableMusic = () => {
 
   const place = (x, y) => {
     const rect = card.getBoundingClientRect();
+    const top = elements.navbar.offsetHeight + 12;
     position = {
       x: Math.max(12, Math.min(x, window.innerWidth - rect.width - 12)),
-      y: Math.max(12, Math.min(y, window.innerHeight - rect.height - 12)),
+      y: Math.max(top, Math.min(y, window.innerHeight - rect.height - 12)),
     };
     card.style.left = `${position.x}px`;
     card.style.top = `${position.y}px`;
@@ -988,10 +1072,12 @@ const init = () => {
   renderServices();
   renderFilters();
   renderProjects();
+  setupRevealAnimations();
   setupInteractions();
-  const sharedProject = projectFromUrl();
+  const sharedProject = elements.projectModal && projectFromUrl();
   if (sharedProject) {
-    history.replaceState({ ...history.state, portfolioProject: sharedProject.id, portfolioProjectEntry: false }, '', location.href);
+    const hasGalleryEntry = history.state?.portfolioProject === sharedProject.id && history.state.portfolioProjectEntry === true;
+    history.replaceState({ ...history.state, portfolioProject: sharedProject.id, portfolioProjectEntry: hasGalleryEntry }, '', location.href);
     openProjectModal(sharedProject.id, true);
     // A landing-page fragment can move focus after DOMContentLoaded.
     window.addEventListener('load', () => requestAnimationFrame(() => {

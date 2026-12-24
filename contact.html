@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Contact Me | Ayush Adhikari</title>
+<meta name="description" content="Contact Ayush Adhikari about a design project. Share your goals, timeline and budget or get in touch by email or WhatsApp." />
+<meta name="theme-color" content="#F5F5F2" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Contact Me | Ayush Adhikari" />
+<meta property="og:description" content="Contact Ayush Adhikari about a design project. Share your goals, timeline and budget or get in touch by email or WhatsApp." />
+<script>
+  try {
+    document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') === 'dark' ? 'dark' : 'light';
+  } catch {
+    document.documentElement.dataset.theme = 'light';
+  }
+</script>
+
+<link rel="stylesheet" href="css/style.css?v=20261224-fixes" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Ayush Adhikari","jobTitle":"Graphic Designer and Brand Identity Designer","address":{"@type":"PostalAddress","addressLocality":"Itahari","addressCountry":"NP"},"knowsAbout":["Logo Design","Brand Identity","Social Media Design","Poster Design"],"sameAs":["https://www.behance.net/gamerghost2","https://www.linkedin.com/in/panda-sir/","https://www.facebook.com/panda498/"]}</script>
+</head>
+<body>
+<a class="skip-link" href="#contact">Skip to content</a>
+
+<div id="progress-bar"></div>
+
+<nav id="navbar" aria-label="Main navigation">
+  <div class="nav-inner">
+
+    <a href="index.html" class="nav-logo" aria-label="Ayush Adhikari home">AA<span>/</span></a>
+
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="work.html">Work</a></li>
+      <li><a href="how-i-work.html">How I Work</a></li>
+      <li><a href="contact.html" aria-current="page" class="nav-hire">Contact Me</a></li>
+    </ul>
+
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+      <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+      <span class="theme-toggle-label">Dark</span>
+    </button>
+    <button class="nav-burger" id="burgerBtn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navDrawer">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<nav class="nav-drawer" id="navDrawer" aria-label="Mobile navigation" inert aria-hidden="true">
+  <a href="index.html">Home</a>
+  <a href="about.html">About</a>
+  <a href="services.html">Services</a>
+  <a href="work.html">Work</a>
+  <a href="how-i-work.html">How I Work</a>
+  <a href="contact.html" aria-current="page" class="nav-hire">Contact Me</a>
+</nav>
+
+<main id="contact" tabindex="-1">
+  <div class="container">
+    <div class="contact-grid">
+
+      <div class="reveal">
+        <p class="section-label">05 / Your next chapter</p>
+        <h1 class="contact-heading">
+          LET&rsquo;S CREATE<br>SOMETHING<br><em>GREAT.</em>
+        </h1>
+        <p class="contact-sub">
+          Have a design project in mind? Send a message to discuss the work, goals, and timeline.
+        </p>
+
+        <div class="contact-info">
+          <div class="contact-info-item">
+            <div>
+              <p class="contact-lbl">Email</p>
+              <a href="mailto:adhikaria498@gmail.com" class="contact-val">adhikaria498@gmail.com</a>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div>
+              <p class="contact-lbl">Location</p>
+              <p class="contact-val">Itahari, Nepal</p>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div>
+              <p class="contact-lbl">Response time</p>
+              <p class="contact-val">Within 1 hour</p>
+              <a class="whatsapp-button" href="https://wa.me/9779844010055" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="social-links">
+          <a href="https://www.behance.net/gamerghost2" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="View Ayush's Behance portfolio">Behance &nearr;</a>
+          <a href="https://www.linkedin.com/in/panda-sir/" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="Connect with Ayush on LinkedIn">LinkedIn &nearr;</a>
+          <a href="https://www.facebook.com/panda498/" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="Visit Ayush's Facebook profile">Facebook &nearr;</a>
+        </div>
+      </div>
+
+      <div class="reveal contact-form-wrap">
+        <form class="contact-form" id="contactForm" method="post" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fname">First Name</label>
+              <input id="fname" name="firstName" type="text" autocomplete="given-name" placeholder="First name" required />
+            </div>
+            <div class="form-group">
+              <label for="lname">Last Name</label>
+              <input id="lname" name="lastName" type="text" autocomplete="family-name" placeholder="Last name" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="hello@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="service">Service Needed</label>
+            <select id="service" name="service">
+              <option value="">Select a service…</option>
+              <option>Logo Design</option>
+              <option>Brand Identity</option>
+              <option>Social Media Design</option>
+              <option>Poster Design</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="budget">Project Budget (optional)</label>
+            <select id="budget" name="budget">
+              <option value="">Select a range (optional)</option>
+              <option>$20 – $100</option>
+              <option>$100 – $200</option>
+              <option>$200 – $500</option>
+              <option>$500 – $1,000</option>
+              <option>$1,000+</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" minlength="20" placeholder="Tell me about your project, goals, and timeline…" required></textarea>
+          </div>
+          <div class="form-submit">
+            <button type="submit" class="btn-primary" disabled>
+              Send Message &nbsp;→
+            </button>
+
+            <p class="form-status" id="formStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+            <noscript>Please use the email link to send your inquiry.</noscript>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <div><p class="footer-logo">AYUSH ADHIKARI</p><p>Graphic Designer &middot; Itahari, Nepal<br>Available worldwide</p></div>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="services.html">Services</a>
+      <a href="work.html">Work</a>
+      <a href="how-i-work.html">How I Work</a>
+      <a href="contact.html" aria-current="page" class="nav-hire">Contact Me</a>
+      <a href="#contact">Back to top &uarr;</a>
+    </div>
+    <p class="footer-copy">© <span id="currentYear">2026</span> Ayush Adhikari. Designed with attention to detail.</p>
+  </div>
+</footer>
+<script async src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"
+        onload="window.emailjs.init({ publicKey: 'xaKUsOi7WR3YbMXTR' })"></script>
+
+<script src="js/script.js?v=20261224-fixes"></script>
+</body>
+</html>

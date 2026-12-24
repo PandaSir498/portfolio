@@ -10,6 +10,19 @@
 <meta property="og:title" content="Ayush Adhikari | Graphic Designer &amp; Brand Identity Designer" />
 <meta property="og:description" content="Logo design, brand identity, social media graphics, and posters by Ayush Adhikari in Itahari, Nepal." />
 <script>
+  // Preserve links shared before the portfolio was split into pages.
+  const legacyPages = {
+    '#about': 'about.html', '#services': 'services.html', '#portfolio': 'work.html',
+    '#how-i-work': 'how-i-work.html', '#contact': 'contact.html'
+  };
+  function followLegacyLink() {
+    const destination = new URLSearchParams(location.search).has('project')
+      ? 'work.html' : legacyPages[location.hash];
+    if (destination) location.replace(destination + location.search);
+  }
+  followLegacyLink();
+  window.addEventListener('hashchange', followLegacyLink);
+
   try {
     document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') === 'dark' ? 'dark' : 'light';
   } catch {
@@ -17,28 +30,29 @@
   }
 </script>
 
-<link rel="stylesheet" href="css/style.css?v=20261006-project-back" />
+<link rel="stylesheet" href="css/style.css?v=20261224-fixes" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Ayush Adhikari","jobTitle":"Graphic Designer and Brand Identity Designer","address":{"@type":"PostalAddress","addressLocality":"Itahari","addressCountry":"NP"},"knowsAbout":["Logo Design","Brand Identity","Social Media Design","Poster Design"],"sameAs":["https://www.behance.net/gamerghost2","https://www.linkedin.com/in/panda-sir/","https://www.facebook.com/panda498/"]}</script>
 </head>
 <body>
-<a class="skip-link" href="#portfolio">Skip to selected work</a>
+<a class="skip-link" href="#hero">Skip to content</a>
 
 <div id="progress-bar"></div>
 
 <nav id="navbar" aria-label="Main navigation">
   <div class="nav-inner">
 
-    <a href="#hero" class="nav-logo">AA<span>/</span></a>
+    <a href="index.html" class="nav-logo" aria-label="Ayush Adhikari home">AA<span>/</span></a>
 
     <ul class="nav-links">
-
-      <li><a href="#about">About</a></li>
-      <li><a href="#services">Services</a></li>
-      <li><a href="#portfolio">Work</a></li>
-      <li><a href="#contact" class="nav-hire">Contact Me</a></li>
+      <li><a href="index.html" aria-current="page">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="work.html">Work</a></li>
+      <li><a href="how-i-work.html">How I Work</a></li>
+      <li><a href="contact.html" class="nav-hire">Contact Me</a></li>
     </ul>
 
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
@@ -52,301 +66,36 @@
 </nav>
 
 <nav class="nav-drawer" id="navDrawer" aria-label="Mobile navigation" inert aria-hidden="true">
-  <a href="#about"    >About</a>
-  <a href="#services" >Services</a>
-  <a href="#portfolio">Work</a>
-  <a href="#contact" class="nav-hire">Contact Me</a>
+  <a href="index.html" aria-current="page">Home</a>
+  <a href="about.html">About</a>
+  <a href="services.html">Services</a>
+  <a href="work.html">Work</a>
+  <a href="how-i-work.html">How I Work</a>
+  <a href="contact.html" class="nav-hire">Contact Me</a>
 </nav>
 
-<section id="hero">
+<main id="hero" tabindex="-1">
 <div class="container hero-inner">
-<div class="hero-content reveal"><p class="hero-eyebrow">Independent graphic designer &mdash; Nepal</p><h1 class="hero-headline"><span>AYUSH</span><span>ADHIKARI<span class="hero-period">.</span></span></h1><div class="hero-bottom"><p class="hero-sub">I build distinctive visual identities for brands that want to be remembered.</p><div class="hero-ctas"><a href="#portfolio" class="btn-primary">View Selected Work &nearr;</a><a href="#contact" class="btn-outline">Let&rsquo;s Work Together &nearr;</a></div></div></div>
+<div class="hero-content reveal"><p class="hero-eyebrow">Independent graphic designer &mdash; Nepal</p><h1 class="hero-headline"><span>AYUSH</span><span>ADHIKARI<span class="hero-period">.</span></span></h1><div class="hero-bottom"><p class="hero-sub">I build distinctive visual identities for brands that want to be remembered.</p><div class="hero-ctas"><a href="work.html" class="btn-primary">View Selected Work &nearr;</a><a href="contact.html" class="btn-outline">Let&rsquo;s Work Together &nearr;</a></div></div></div>
 <figure class="hero-photo-wrap reveal"><img class="hero-image" src="assets/images/profile/ayush-adhikari-transparent.png" alt="Ayush Adhikari, graphic designer in Nepal" fetchpriority="high"><figcaption>Graphic Designer &amp;<br>Brand Identity Designer</figcaption></figure>
-<div class="hero-note"><span><i class="avail-dot" aria-hidden="true"></i> Available for freelance projects</span><span>Nepal &middot; Working worldwide</span><a href="#portfolio">Scroll to explore &darr;</a></div></div></section>
-<section id="about">
-  <div class="container">
-    <div class="about-grid">
-
-      <div class="about-photo-wrap reveal">
-        <div class="about-photo">
-
-         <img
-            class="about-image"
-            src="assets/images/profile/about-ayush-natural.png" loading="lazy" decoding="async"
-            alt="Portrait of Ayush Adhikari wearing a cream sweatshirt"
-          />
-        </div>
-      </div>
-
-      <div class="about-content reveal">
-
-        <p class="section-label">01 / About Ayush</p>
-
-        <h2 class="about-heading">
-          Thoughtful design.<br>Distinctive brands.
-        </h2>
-
-        <p class="about-bio">
-          I’m Ayush Adhikari, a graphic designer based in Itahari, Nepal. I create logos, brand identities, social media designs, and posters for businesses.
-        </p>
-        <p class="about-bio">
-          I work with each client to understand their goals and audience, then create clear, consistent designs for print and digital use.
-        </p>
-
-        <p class="skills-heading">Tools</p>
-        <ul class="tools-list">
-          <li>Adobe Illustrator</li>
-          <li>Adobe Photoshop</li>
-        </ul>
-
-        <div class="about-stats">
-          <div class="about-stat">
-            <p class="num">80<span class="grad-text">+</span></p>
-            <p class="lbl">Projects</p>
-          </div>
-          <div class="about-stat">
-            <p class="num">10<span class="grad-text">+</span></p>
-            <p class="lbl">Clients</p>
-          </div>
-
-          <div class="about-stat">
-            <p class="num">2<span class="grad-text">+</span></p>
-            <p class="lbl">Years experience</p>
-          </div>
-        </div>
-
-        <div class="music-card-slot">
-        <aside class="music-card" aria-labelledby="favourite-song">
-          <div class="music-controls" hidden>
-            <button class="music-drag-handle" type="button" aria-label="Move music player" aria-describedby="music-move-help" aria-pressed="false"><span aria-hidden="true">&#10021;</span> Move player</button>
-            <button class="music-reset" type="button" hidden>Reset</button>
-          </div>
-          <p class="music-move-help" id="music-move-help" hidden>Drag or use arrow keys. Escape returns the player.</p>
-          <div class="music-card-intro">
-            <div class="music-card-top">
-              <p class="music-eyebrow">All-time favourite</p>
-              <a class="music-spotify" href="https://open.spotify.com/track/4cluDES4hQEUhmXj6TXkSo" target="_blank" rel="noopener noreferrer" aria-label="Listen to What Makes You Beautiful on Spotify">
-                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M5.5 8.5c4-1.2 9-1 13 1.2M6.2 12c3.5-1 7.7-.7 11.4 1.1M7 15.4c3-.7 6.1-.5 9.3.9" fill="none" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round"/></svg>
-              </a>
-            </div>
-            <h3 id="favourite-song">What Makes You Beautiful</h3>
-            <p class="music-artist">One Direction <span>&middot; My favourite band</span></p>
-            <a class="music-track-link" href="https://open.spotify.com/track/4cluDES4hQEUhmXj6TXkSo" target="_blank" rel="noopener noreferrer">Open in Spotify &nearr;</a>
-            <div class="music-vinyl" aria-hidden="true"><span>1D</span></div>
-          </div>
-          <iframe class="music-player" title="Spotify player: What Makes You Beautiful by One Direction" src="https://open.spotify.com/embed/track/4cluDES4hQEUhmXj6TXkSo?utm_source=generator" width="100%" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
-          <div class="music-playback-help">
-            <p>Only hearing a preview? Open Spotify to sign in, or listen with the official video.</p>
-            <a href="https://www.youtube.com/watch?v=QJO3ROT-A4E" target="_blank" rel="noopener noreferrer">Watch official video &nearr;</a>
-          </div>
-        </aside>
-        </div>
-
-        <a href="assets/documents/ayush-adhikari-resume.pdf" class="btn-outline" download="Ayush-Adhikari-CV.pdf">
-          Download CV &nbsp;↓
-        </a>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<section id="services">
-  <div class="container">
-    <div class="services-header reveal">
-      <div>
-        <p class="section-label">02 / What I do</p>
-
-        <h2 class="services-heading">
-          Good design.<br>Real impact.
-        </h2>
-      </div>
-      <p class="services-sub">
-        Logo design, brand identity, social media graphics, and posters for businesses.
-      </p>
-    </div>
-
-    <div class="services-grid reveal" id="servicesGrid">
-
-    </div>
-  </div>
-</section>
-
-<section id="portfolio">
-  <div class="container">
-    <div class="portfolio-header reveal">
-      <div>
-        <p class="section-label">03 / Portfolio &mdash; 2026</p>
-        <h2 class="portfolio-heading">Selected work<span class="grad-text">.</span></h2>
-      </div>
-      <a href="#contact" class="btn-outline">Contact Me</a>
-    </div>
-
-    <div class="portfolio-filters reveal" id="filterBar">
-
-    </div>
-
-    <div class="portfolio-grid" id="portfolioGrid">
-
-    </div>
-  </div>
-</section>
-
-<div class="project-modal" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="projectTitle" aria-hidden="true" inert>
-  <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
-  <div class="modal-inner" id="modalInner"></div>
-</div>
-
-<section id="how-i-work">
-  <div class="container">
-    <div class="how-header reveal">
-      <p class="section-label">04 / The process</p>
-      <h2 class="how-heading">How I Work</h2>
-      <p class="how-sub">A clear process from the first conversation to the final design files.</p>
-    </div>
-    <ol class="how-steps reveal">
-      <li class="how-step">
-        <span class="how-step-number">01</span>
-        <h3>Discover</h3>
-        <p>We talk about your project, audience, needs, and timeline.</p>
-      </li>
-      <li class="how-step">
-        <span class="how-step-number">02</span>
-        <h3>Strategy</h3>
-        <p>I set a design direction and agree on the work with you.</p>
-      </li>
-      <li class="how-step">
-        <span class="how-step-number">03</span>
-        <h3>Design</h3>
-        <p>I create the designs and make revisions based on your feedback.</p>
-      </li>
-      <li class="how-step">
-        <span class="how-step-number">04</span>
-        <h3>Deliver</h3>
-        <p>You receive the approved files for your chosen use.</p>
-      </li>
-    </ol>
-  </div>
-</section>
-
-<section id="contact">
-  <div class="container">
-    <div class="contact-grid">
-
-      <div class="reveal">
-        <p class="section-label">05 / Your next chapter</p>
-        <h2 class="contact-heading">
-          LET&rsquo;S CREATE<br>SOMETHING<br><em>GREAT.</em>
-        </h2>
-        <p class="contact-sub">
-          Have a design project in mind? Send a message to discuss the work, goals, and timeline.
-        </p>
-
-        <div class="contact-info">
-          <div class="contact-info-item">
-            <div>
-              <p class="contact-lbl">Email</p>
-              <a href="mailto:adhikaria498@gmail.com" class="contact-val">adhikaria498@gmail.com</a>
-            </div>
-          </div>
-          <div class="contact-info-item">
-            <div>
-              <p class="contact-lbl">Location</p>
-              <p class="contact-val">Itahari, Nepal</p>
-            </div>
-          </div>
-          <div class="contact-info-item">
-            <div>
-              <p class="contact-lbl">Response time</p>
-              <p class="contact-val">Within 1 hour</p>
-          <a class="whatsapp-button" href="https://wa.me/9779844010055" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
-
-            </div>
-          </div>
-        </div>
-
-        <div class="social-links">
-          <a href="https://www.behance.net/gamerghost2" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="View Ayush's Behance portfolio">Behance &nearr;</a>
-          <a href="https://www.linkedin.com/in/panda-sir/" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="Connect with Ayush on LinkedIn">LinkedIn &nearr;</a>
-          <a href="https://www.facebook.com/panda498/" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="Visit Ayush's Facebook profile">Facebook &nearr;</a>
-           </div>
-      </div>
-
-      <div class="reveal contact-form-wrap">
-        <form class="contact-form" id="contactForm" novalidate>
-          <div class="form-row">
-            <div class="form-group">
-              <label for="fname">First Name</label>
-              <input id="fname" name="firstName" type="text" autocomplete="given-name" placeholder="First name" required />
-            </div>
-            <div class="form-group">
-              <label for="lname">Last Name</label>
-              <input id="lname" name="lastName" type="text" autocomplete="family-name" placeholder="Last name" required />
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" autocomplete="email" placeholder="hello@example.com" required />
-          </div>
-          <div class="form-group">
-            <label for="service">Service Needed</label>
-            <select id="service" name="service">
-              <option value="">Select a service…</option>
-              <option>Logo Design</option>
-              <option>Brand Identity</option>
-              <option>Social Media Design</option>
-               <option>Poster Design</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="budget">Project Budget (optional)</label>
-            <select id="budget" name="budget">
-              <option value="">Select a range (optional)</option>
-              <option>$20 – $100</option>
-              <option>$100 – $200</option>
-              <option>$200 – $500</option>
-              <option>$500 – $1,000</option>
-              <option>$1,000+</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="message">Message</label>
-            <textarea id="message" name="message" minlength="20" placeholder="Tell me about your project, goals, and timeline…" required></textarea>
-          </div>
-          <div class="form-submit">
-            <button type="submit" class="btn-primary">
-              Send Message &nbsp;→
-            </button>
-
-          <p class="form-status" id="formStatus" role="status" aria-live="polite" aria-atomic="true"></p>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-</section>
+<div class="hero-note"><span><i class="avail-dot" aria-hidden="true"></i> Available for freelance projects</span><span>Nepal &middot; Working worldwide</span><a href="about.html">About me &nearr;</a></div></div>
+</main>
 
 <footer>
   <div class="container footer-inner">
     <div><p class="footer-logo">AYUSH ADHIKARI</p><p>Graphic Designer &middot; Itahari, Nepal<br>Available worldwide</p></div>
     <div class="footer-links">
-      <a href="#about">About</a>
-      <a href="#services">Services</a>
-      <a href="#portfolio">Work</a>
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="about.html">About</a>
+      <a href="services.html">Services</a>
+      <a href="work.html">Work</a>
+      <a href="how-i-work.html">How I Work</a>
+      <a href="contact.html" class="nav-hire">Contact Me</a>
       <a href="#hero">Back to top &uarr;</a>
     </div>
     <p class="footer-copy">© <span id="currentYear">2026</span> Ayush Adhikari. Designed with attention to detail.</p>
   </div>
 </footer>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-
-<script>
-if (window.emailjs) window.emailjs.init({
-    publicKey: "xaKUsOi7WR3YbMXTR",
-});
-</script>
-
-<script src="js/script.js?v=20261101-pod"></script>
+<script src="js/script.js?v=20261224-fixes"></script>
 </body>
 </html>

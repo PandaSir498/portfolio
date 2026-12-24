@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Selected Work | Ayush Adhikari</title>
+<meta name="description" content="Browse selected logo designs, brand identities and posters by Ayush Adhikari." />
+<meta name="theme-color" content="#F5F5F2" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Selected Work | Ayush Adhikari" />
+<meta property="og:description" content="Browse selected logo designs, brand identities and posters by Ayush Adhikari." />
+<script>
+  try {
+    document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') === 'dark' ? 'dark' : 'light';
+  } catch {
+    document.documentElement.dataset.theme = 'light';
+  }
+</script>
+
+<link rel="stylesheet" href="css/style.css?v=20261224-fixes" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Ayush Adhikari","jobTitle":"Graphic Designer and Brand Identity Designer","address":{"@type":"PostalAddress","addressLocality":"Itahari","addressCountry":"NP"},"knowsAbout":["Logo Design","Brand Identity","Social Media Design","Poster Design"],"sameAs":["https://www.behance.net/gamerghost2","https://www.linkedin.com/in/panda-sir/","https://www.facebook.com/panda498/"]}</script>
+</head>
+<body>
+<a class="skip-link" href="#portfolio">Skip to content</a>
+
+<div id="progress-bar"></div>
+
+<nav id="navbar" aria-label="Main navigation">
+  <div class="nav-inner">
+
+    <a href="index.html" class="nav-logo" aria-label="Ayush Adhikari home">AA<span>/</span></a>
+
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="work.html" aria-current="page">Work</a></li>
+      <li><a href="how-i-work.html">How I Work</a></li>
+      <li><a href="contact.html" class="nav-hire">Contact Me</a></li>
+    </ul>
+
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+      <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+      <span class="theme-toggle-label">Dark</span>
+    </button>
+    <button class="nav-burger" id="burgerBtn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navDrawer">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<nav class="nav-drawer" id="navDrawer" aria-label="Mobile navigation" inert aria-hidden="true">
+  <a href="index.html">Home</a>
+  <a href="about.html">About</a>
+  <a href="services.html">Services</a>
+  <a href="work.html" aria-current="page">Work</a>
+  <a href="how-i-work.html">How I Work</a>
+  <a href="contact.html" class="nav-hire">Contact Me</a>
+</nav>
+
+<main id="portfolio" tabindex="-1">
+  <div class="container">
+    <div class="portfolio-header reveal">
+      <div>
+        <p class="section-label">03 / Portfolio &mdash; 2026</p>
+        <h1 class="portfolio-heading">Selected work<span class="grad-text">.</span></h1>
+      </div>
+      <a href="contact.html" class="btn-outline">Contact Me</a>
+    </div>
+
+    <nav class="portfolio-filters reveal" id="filterBar" aria-label="Work categories"></nav>
+
+    <div class="portfolio-grid" id="portfolioGrid">
+
+    </div>
+  </div>
+</main>
+
+<div class="project-modal" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="projectTitle" aria-hidden="true" inert>
+  <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+  <div class="modal-inner" id="modalInner"></div>
+</div>
+
+<footer>
+  <div class="container footer-inner">
+    <div><p class="footer-logo">AYUSH ADHIKARI</p><p>Graphic Designer &middot; Itahari, Nepal<br>Available worldwide</p></div>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="services.html">Services</a>
+      <a href="work.html" aria-current="page">Work</a>
+      <a href="how-i-work.html">How I Work</a>
+      <a href="contact.html" class="nav-hire">Contact Me</a>
+      <a href="#portfolio">Back to top &uarr;</a>
+    </div>
+    <p class="footer-copy">© <span id="currentYear">2026</span> Ayush Adhikari. Designed with attention to detail.</p>
+  </div>
+</footer>
+<script src="js/script.js?v=20261224-fixes"></script>
+</body>
+</html>
