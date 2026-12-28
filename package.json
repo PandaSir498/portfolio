@@ -4,7 +4,7 @@
   "private": true,
   "description": "Static graphic design portfolio for Ayush Adhikari",
   "scripts": {
-    "check": "node --check js/script.js && node --check scripts/browser-check.cjs",
+    "check": "node --check js/script.js && node --check js/studio.js && node --check js/logo-motion.js && node --check scripts/browser-check.cjs",
     "test": "node scripts/browser-check.cjs"
   },
   "engines": {

@@ -23,13 +23,21 @@ const SERVICES_DATA = [
   
 ];
 
+const logoProject = (id, name, title, alt, { width = 720, variant } = {}) => ({
+  id, title, alt, variant,
+  slug: `${name}-logo`,
+  category: 'Logo',
+  year: '2026',
+  image: `assets/images/logos/wide/${name}.png`,
+  width, height: width * 9 / 16,
+});
+
 const PROJECT_DATA = [
   {
     id: 7,
     slug: 'everlast',
     title: 'Everlast',
     category: 'Branding',
-    categories: ['Branding', 'Logo'],
     summary: 'A monochrome identity with a futuristic edge. Built for what lasts.',
     overview: 'Everlast pairs a sculptural symbol and wordmark with a monochrome palette of black, charcoal, off white, and silver gray. Metallic surfaces and flowing forms establish the futuristic direction, while Orbitron headings and Inter body text carry the identity across its applications.',
     results: 'The final brand board brings the logo variations, typography, and color palette together with an app icon, business cards, signage, a bottle, apparel, and a digital screen mockup. These presentations show how the same visual system carries across print, products, and digital use.',
@@ -51,7 +59,6 @@ const PROJECT_DATA = [
     slug: 'flash',
     title: 'Flash',
     category: 'Branding',
-    categories: ['Branding', 'Logo'],
     summary: 'Electric green. Bold motion. A visual identity built around speed and possibility.',
     overview: 'Flash uses an angular lightning symbol and bold wordmark to express speed and energy. Electric green against deep black gives the identity its contrast, while Raleway typography, light trails, and supporting patterns connect the logo to the wider visual system.',
     results: 'The final brand board documents logo variations and clear space, Raleway typography, the color palette, and supporting patterns. App icons, business cards, stationery, packaging, digital screens, and billboards show the identity extending across print and digital applications.',
@@ -111,7 +118,7 @@ const PROJECT_DATA = [
   {
     id: 2,
     title: 'Curve',
-    category: 'Logo',
+    category: 'Branding',
     summary: 'A curved symbol in red and cream. A visual identity extending from stationery to packaging.',
     overview: 'A red and cream visual identity for Curve, built around a curved symbol and wordmark. The brand board shows the logo across stationery, packaging, and product mockups.',
     results: 'The identity includes a logo, color palette, stationery, packaging, and product mockups.',
@@ -132,7 +139,7 @@ const PROJECT_DATA = [
     id: 4,
     title: 'NEXORA Branding',
     category: 'Branding',
-    summary: 'Deep blue and gold with bright digital accents. A connected identity for print and screen.',
+    summary: 'A gold N monogram, deep navy backgrounds, and off-white lettering across print and digital materials.',
     overview: 'A dark blue and gold visual identity for NEXORA, shown across a logo, website, social media graphics, stationery, and product mockups.',
     results: 'The brand board includes the logo, website layout, social media posts, stationery, and app mockups.',
     year: '2026',
@@ -140,10 +147,10 @@ const PROJECT_DATA = [
     role: 'Brand Identity',
     image: 'assets/images/projects/nexora-branding.png',
     width: 2048, height: 1237,
-    colors: ['#0E1E25', '#53CCBB', '#3498da', '#E6C372', '#F2F1F1'],
-    colorNames: ['Ink', 'Teal', 'Blue', 'Gold', 'Cream'],
+    colors: ['#0B1325', '#D4AF37', '#F5F5F7'],
+    colorNames: ['Deep Navy', 'Gold', 'Off White'],
     process: [
-      { title: 'Visual Direction', desc: 'Using a dark foundation with gold, teal, and blue accents.' },
+      { title: 'Visual Direction', desc: 'Pairing deep navy with gold accents and off-white text.' },
       { title: 'Identity', desc: 'Creating the logo, color palette, typography, and supporting graphics.' },
       { title: 'Applications', desc: 'Showing the identity across digital and print materials.' },
     ],
@@ -153,7 +160,6 @@ const PROJECT_DATA = [
     slug: 'ray-inc',
     title: 'Ray Inc.',
     category: 'Branding',
-    categories: ['Branding', 'Logo'],
     summary: 'Vivid yellow meets deep blue. A sweeping symbol and a clear visual system across everyday applications.',
     overview: 'Ray Inc. combines a sweeping symbol and wordmark with vivid yellow, deep blue, and light gray. The contrast between the colors gives the identity a clear visual signature, while Inter typography provides consistency across its print, apparel, and digital presentations.',
     results: 'The final brand board presents the logo variations, Inter typography, and color palette alongside apparel, stationery, business cards, digital mockups, and a luggage tag. Together, these applications show the symbol and color system working across different formats.',
@@ -175,7 +181,6 @@ const PROJECT_DATA = [
     slug: 'pod',
     title: 'POD',
     category: 'Branding',
-    categories: ['Branding', 'Logo'],
     summary: 'Bold lettering in purple and cream. A streetwear identity across apparel, packaging, and print.',
     overview: 'POD is a streetwear identity centered on a rounded wordmark and the tagline An Inspiration. Purple, taupe, cream, and black create a consistent visual connection between the logo, apparel, packaging, and printed materials, with light and dark logo variations shown throughout the presentation.',
     results: 'The final collage presents the logo variations and color palette alongside a hoodie, cap, business cards, presentation box, shopping bags, hang tags, and a clothing label. The applications bring the wordmark and tagline together across clothing, retail packaging, and smaller printed details.',
@@ -196,6 +201,7 @@ const PROJECT_DATA = [
     id: 9,
     title: 'Monochrome Logofolio 2026',
     category: 'Logo',
+    collection: true,
     summary: 'Four distinctive identities. A selection of symbols and wordmarks in black and white.',
     overview: 'A collection of selected logo identities for ORIVEX, Pod, YAX, and Pine, presented in monochrome. Geometric symbols, flowing forms, and expressive typography give each mark its own character.',
     results: 'The logofolio brings together four final logo identities in a unified black and white presentation.',
@@ -278,6 +284,19 @@ const PROJECT_DATA = [
       { title: 'Contrast', desc: 'A yellow outline separates the black-and-white portrait from the dark red background.' },
     ],
   },
+  logoProject(14, 'everlast', 'Everlast', 'White mirrored symbol above the Everlast wordmark on black'),
+  logoProject(15, 'elgato', 'ELGATO', 'Geometric navy symbol and dark ELGATO lettering on peach'),
+  logoProject(16, 'bold-lobo', 'Bold Lobo', 'Yellow wolf symbol above the white Bold Lobo wordmark', { width: 832 }),
+  logoProject(17, 'curve', 'Curve', 'Red flowing ribbons and slanted Curve lettering on cream'),
+  logoProject(18, 'nexora', 'NEXORA', 'Gold N monogram above the NEXORA wordmark', { width: 832 }),
+  logoProject(19, 'ray-inc', 'Ray Inc.', 'White crescent sweeping beneath Ray Inc. on deep blue'),
+  logoProject(20, 'flash', 'Flash', 'Green lightning bolt beside the white Flash wordmark'),
+  logoProject(21, 'pod', 'POD', 'Rounded white Pod lettering with the tagline An Inspiration on purple', {
+    variant: { image: 'assets/images/logos/wide/pod-mono.png', alt: 'Monochrome Pod wordmark on black' },
+  }),
+  logoProject(22, 'orivex', 'ORIVEX', 'Four white triangles radiating above the ORIVEX wordmark', { width: 960 }),
+  logoProject(23, 'yax', 'YAX', 'Two interlocking curves beside the YAX wordmark'),
+  logoProject(24, 'pine', 'Pine', 'Two curved white shapes beside the Pine wordmark'),
 ];
 
 /**
@@ -339,7 +358,7 @@ const elements = {
   formStatus: q('#formStatus'),
 };
 
-const categories = ['All', ...new Set(PROJECT_DATA.flatMap(project => project.categories || [project.category]))];
+const categories = ['All', ...new Set(PROJECT_DATA.map(project => project.category))];
 const categorySlug = category => category.toLowerCase().replace(/\s+/g, '-');
 const workLink = category => category === 'All' ? 'work.html' : `work.html?category=${categorySlug(category)}`;
 const requestedCategory = new URLSearchParams(location.search).get('category');
@@ -435,68 +454,109 @@ const renderFilters = () => {
   `).join('');
 };
 
-const renderPosterSection = posters => `
-  <section class="poster-section" aria-labelledby="posterHeading">
-    <h3 id="posterHeading">Poster Design</h3>
-    <div class="poster-grid">
-      ${posters.map(project => `
-        <article class="portfolio-card reveal project-${project.id}" style="--poster-ratio:${project.width / project.height}" data-id="${project.id}" tabindex="0" role="button" aria-label="View project ${project.title}">
-          <div class="portfolio-card-bg">
-            <img class="portfolio-card-img" src="${project.image}" alt="${project.alt}" width="${project.width}" height="${project.height}" loading="lazy" decoding="async" />
+const studioTitles = {
+  All: 'Selected work',
+  Branding: 'Brand identities',
+  Logo: 'Logos in motion',
+  'Poster Design': 'Poster design',
+};
+
+const renderStudioHeading = (category, entries, collection) => {
+  const type = categorySlug(category);
+  const tag = category === activeCategory ? 'h1' : 'h2';
+  const contact = '<a class="collection-link" href="contact.html">Contact me &#8599;</a>';
+  const actions = category === 'Logo' ? `
+    <button type="button" class="play-logos studio-action"><span aria-hidden="true">&#9654;</span> Play all ${entries.length}</button>
+    ${collection ? `<button type="button" class="collection-link" data-id="${collection.id}">${collection.title} <span aria-hidden="true">&#8599;</span></button>` : ''}`
+    : category === 'All' ? '<a class="studio-action" href="contact.html">Contact me &#8599;</a>'
+    : `<button class="studio-action browse-projects" type="button" data-first="${entries[0].id}">Browse ${entries.length} ${category === 'Branding' ? 'projects' : 'posters'} <span aria-hidden="true">&#8594;</span></button>${contact}`;
+  return `
+    <div class="studio-intro" data-series="${type}">
+      <div class="studio-intro-copy">
+        <p class="studio-kicker">Portfolio &nbsp;/&nbsp; 2026</p>
+        <${tag} class="studio-title" id="${type === 'poster-design' ? 'poster' : type}Heading">${studioTitles[category]}<span>.</span></${tag}>
+        <div class="studio-actions">${actions}</div>
+      </div>
+      <div class="studio-sculpture${category === 'Logo' ? ' logo-sculpture' : ''}" aria-hidden="true"></div>
+    </div>
+  `;
+};
+
+const renderGallerySection = (type, category, items) => {
+  const collection = items.find(item => item.collection);
+  const entries = items.filter(item => !item.collection);
+  if (!entries.length) return '';
+  const firstSection = type === 'brand' && activeCategory === 'All';
+  return `
+  <section class="gallery-section ${type}-section" aria-label="${category}">
+    ${firstSection ? '' : renderStudioHeading(category, entries, collection)}
+    <div class="${type}-grid">
+      ${entries.map((project, index) => `
+        <article class="portfolio-card reveal project-${project.id}" style="--art-ratio:${project.width / project.height}" data-id="${project.id}" tabindex="0" role="button" aria-label="View ${category} for ${project.title}">
+          <div class="studio-mount ${type}-mount">
+            <div class="portfolio-card-bg">
+              <img class="portfolio-card-img" src="${getProjectImage(project)}" ${project.darkImage ? `data-light-src="${project.image}" data-dark-src="${project.darkImage}"` : ''} alt="${project.alt || project.title + ' brand identity board'}" width="${project.width}" height="${project.height}" loading="lazy" decoding="async" />
+            </div>
           </div>
           <div class="pcard-strip">
-            <h4 class="pcard-title">${project.title}</h4>
+            <span class="studio-index" aria-hidden="true">${String(index + 1).padStart(2,'0')}</span>
+            <h3 class="pcard-title">${project.title}</h3>
+            ${type === 'brand' ? `<span class="brand-swatches" aria-hidden="true">${project.colors.map(color => `<i style="background:${color}"></i>`).join('')}</span>` : ''}
             <span class="pcard-arrow" aria-hidden="true">&#8599;</span>
           </div>
+          ${project.summary ? `<p class="pcard-summary">${project.summary}</p>` : ''}
         </article>
       `).join('')}
     </div>
   </section>
 `;
+};
 
 const renderProjects = () => {
   if (!elements.portfolioGrid) return;
-  const projects = PROJECT_DATA.filter(project => activeCategory === 'All' || (project.categories || [project.category]).includes(activeCategory));
+  const projects = PROJECT_DATA.filter(project => activeCategory === 'All' || project.category === activeCategory);
+  const header = q('.portfolio-header');
+  if (activeCategory === 'All') header.outerHTML = renderStudioHeading('All', projects);
+  else header.remove();
 
-  if (!projects.length) {
-    elements.portfolioGrid.innerHTML = '<p class="section-label">No projects found in this category.</p>';
-    return;
-  }
+  elements.portfolioGrid.innerHTML = [
+    ['brand', 'Branding'], ['logo', 'Logo'], ['poster', 'Poster Design'],
+  ].map(([type, category]) => renderGallerySection(type, category, projects.filter(project => project.category === category))).join('');
 
-  const posters = projects.filter(project => project.category === 'Poster Design');
-  const featured = projects.filter(project => project.category !== 'Poster Design');
-  const featuredMarkup = featured.map(project => {
-    const categoryLabel = (project.categories || [project.category]).join(' &amp; ');
-    return `
-    <article class="portfolio-card reveal is-featured is-spotlight project-${project.id}" data-id="${project.id}" tabindex="0" role="button" aria-label="View project ${project.title}">
-      <div class="portfolio-card-bg">
-        <img class="portfolio-card-img" src="${getProjectImage(project)}" width="${project.width}" height="${project.height}" data-light-src="${project.image}" data-dark-src="${project.darkImage || project.image}" alt="${project.title} ${project.category} design" loading="lazy" decoding="async" />
-      </div>
-      <div class="pcard-strip">
-        <div>
-          <span class="pcard-cat">${categoryLabel} &middot; ${project.year}</span>
-          <h3 class="pcard-title">${project.title}</h3>
-        </div>
-        <p class="pcard-summary">${project.summary}</p>
-        <span class="pcard-view">Explore the project <span class="pcard-arrow" aria-hidden="true">&#8599;</span></span>
-      </div>
-    </article>
-  `;
-  }).join('');
-  elements.portfolioGrid.innerHTML = featuredMarkup + (posters.length ? renderPosterSection(posters) : '');
+  if (activeCategory !== 'All') q('.studio-intro').after(elements.filterBar);
+  qa('.browse-projects').forEach(button => button.addEventListener('click', () => {
+    openProjectModal(button.dataset.first);
+    state.modalTrigger = button;
+  }));
 };
 
-const openProjectModal = (projectId, fromHistory = false) => {
-  const project = PROJECT_DATA.find(item => item.id === Number(projectId));
-  if (!project || !elements.projectModal || !elements.modalInner || state.historyClosing) return;
-  if (elements.projectModal.classList.contains('open')) closeProjectModal();
-  if (!fromHistory) {
-    const url = new URL(location.href);
-    url.searchParams.set('project', project.slug || String(project.id));
-    history.pushState({ ...history.state, portfolioProject: project.id, portfolioProjectEntry: true }, '', url);
-  }
-  state.projectId = project.id;
+const renderLogoImages = project => [project, project.variant].filter(Boolean).map(({ image, alt }) => `
+  <a class="modal-hero-image-link" href="${image}" target="_blank" rel="noopener noreferrer">
+    <span class="logo-stage">
+      <img class="modal-hero-img-src" src="${image}" width="${project.width}" height="${project.height}" alt="${alt}" />
+    </span>
+    <span class="logo-original">Open image &#8599;</span>
+  </a>
+`).join('');
 
+const renderLogoPreview = project => `
+  <div class="logo-preview">
+    <span class="studio-kicker">Logo design &nbsp; / &nbsp; <span class="logo-count"></span></span>
+    <h2 class="modal-title" id="projectTitle">${project.title}</h2>
+    <div class="logo-controls" role="group" aria-label="Logo playback">
+      <button type="button" data-motion="previous" aria-label="Previous logo">&#8592;</button>
+      <button type="button" data-motion="play">Play all</button>
+      <button type="button" data-motion="replay">Replay</button>
+      <button type="button" data-motion="next" aria-label="Next logo">&#8594;</button>
+    </div>
+    <div class="logo-versions">${renderLogoImages(project)}</div>
+  </div>
+`;
+
+const relatedProjects = project => PROJECT_DATA.filter(item => item.category === project.category && !item.collection);
+
+const renderCaseStudy = project => {
+  const series = relatedProjects(project);
   const paletteMarkup = project.colors.map((color, index) => `
     <div class="color-swatch" style="background: ${color};">
       <span>${project.colorNames[index] || color}</span>
@@ -516,22 +576,28 @@ const openProjectModal = (projectId, fromHistory = false) => {
   `).join('');
 
   const hasImage = Boolean(project.image);
-  const categoryLabel = (project.categories || [project.category]).join(' &amp; ');
-  elements.modalInner.innerHTML = `
+  return `
+    ${project.collection || series.length < 2 ? '' : `
+      <div class="case-pager" role="group" aria-label="${project.category} projects">
+        <button type="button" data-step="-1" aria-label="Previous project">&#8592;</button>
+        <span>${series.indexOf(project) + 1} / ${series.length}</span>
+        <button type="button" data-step="1" aria-label="Next project">&#8594;</button>
+      </div>`}
+    <div class="case-heading">
+      <span class="studio-kicker">${project.category} &nbsp;/&nbsp; ${project.year}</span>
+      <h2 class="modal-title" id="projectTitle">${project.title}</h2>
+    </div>
     <div class="modal-project-image">
       <div class="modal-hero-img" ${hasImage ? '' : `style="background: linear-gradient(135deg, ${project.colors[0]}, ${project.colors[1]});"`}>
         ${hasImage ? `
           <a class="modal-hero-image-link" href="${getProjectImage(project)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${project.title} image in new tab">
             <img class="modal-hero-img-src" src="${getProjectImage(project)}" width="${project.width}" height="${project.height}" data-light-src="${project.image}" data-dark-src="${project.darkImage || project.image}" alt="${project.alt || project.title + ' ' + project.category + ' project image'}" />
+            <span class="modal-visual-meta">Open image &#8599;</span>
           </a>
         ` : ''}
-        <div class="modal-visual-meta"><span>Project · ${String(PROJECT_DATA.indexOf(project) + 1).padStart(2, '0')}</span><span>${hasImage ? 'Open image ↗' : project.category}</span></div>
       </div>
     </div>
     <section class="modal-brief">
-      <p class="modal-section-title">Project ${String(PROJECT_DATA.indexOf(project) + 1).padStart(2, '0')} / Overview</p>
-      <span class="modal-tag">${categoryLabel}</span>
-      <h2 class="modal-title" id="projectTitle">${project.title}</h2>
       <p class="modal-overview">${project.overview}</p>
       <div class="modal-meta">
         <div class="meta-item"><p class="lbl">Brand</p><p class="val">${project.client}</p></div>
@@ -552,9 +618,42 @@ const openProjectModal = (projectId, fromHistory = false) => {
       <p class="modal-results-copy">${project.results}</p>
     </section>
   `;
+};
+
+const showProject = project => {
+  const logo = project.category === 'Logo' && !project.collection;
+  state.projectId = project.id;
+  elements.modalInner.classList.toggle('case-study', !logo);
+  elements.modalInner.classList.toggle('portrait-study', !logo && project.height > project.width);
+  elements.modalInner.dataset.id = project.id;
+  elements.modalInner.innerHTML = logo ? renderLogoPreview(project) : renderCaseStudy(project);
+  elements.projectModal.scrollTop = 0;
+};
+
+const stepProject = step => {
+  const project = PROJECT_DATA.find(item => item.id === state.projectId);
+  const series = relatedProjects(project);
+  const next = series[(series.indexOf(project) + step + series.length) % series.length];
+  const url = new URL(location.href);
+  url.searchParams.set('project', next.slug || String(next.id));
+  history.replaceState({ ...history.state, portfolioProject: next.id }, '', url);
+  showProject(next);
+  q(`.case-pager [data-step="${step}"]`).focus({ preventScroll: true });
+};
+
+const openProjectModal = (projectId, fromHistory = false, playAll = false) => {
+  const project = PROJECT_DATA.find(item => item.id === Number(projectId));
+  if (!project || !elements.projectModal || !elements.modalInner || state.historyClosing) return;
+  if (elements.projectModal.classList.contains('open')) closeProjectModal();
+  if (!fromHistory) {
+    const url = new URL(location.href);
+    url.searchParams.set('project', project.slug || String(project.id));
+    history.pushState({ ...history.state, portfolioProject: project.id, portfolioProjectEntry: true }, '', url);
+  }
+  showProject(project);
 
   closeDrawer();
-  state.modalTrigger = q(`.portfolio-card[data-id="${project.id}"]`) || q('.filter-btn.active');
+  state.modalTrigger = playAll ? q('.play-logos') : q(`#portfolioGrid [data-id="${project.id}"]`) || q('.filter-btn.active');
   state.previousOverflow = document.body.style.overflow;
   state.backgroundElements = Array.from(document.body.children)
     .filter(element => element !== elements.projectModal && !['SCRIPT', 'STYLE'].includes(element.tagName))
@@ -563,14 +662,15 @@ const openProjectModal = (projectId, fromHistory = false) => {
   elements.projectModal.inert = false;
   elements.projectModal.setAttribute('aria-hidden', 'false');
   elements.projectModal.classList.add('open');
-  elements.projectModal.scrollTop = 0;
   document.body.style.overflow = 'hidden';
   elements.modalClose?.focus();
+  window.logoMotion?.open(project, playAll);
 };
 
 const closeProjectModal = () => {
   if (!elements.projectModal?.classList.contains('open')) return;
   elements.projectModal.classList.remove('open');
+  window.logoMotion?.close();
   state.projectId = null;
   state.backgroundElements.forEach(({ element, inert }) => { element.inert = inert; });
   state.backgroundElements = [];
@@ -680,7 +780,7 @@ const setupInteractions = () => {
       state.revealObserver?.unobserve(card);
     });
     elements.portfolioGrid.addEventListener('click', event => {
-      const card = event.target.closest('.portfolio-card');
+      const card = event.target.closest('.portfolio-card, .collection-link[data-id]');
       if (!card) return;
       openProjectModal(card.dataset.id);
     });
@@ -700,6 +800,8 @@ const setupInteractions = () => {
 
   if (elements.projectModal) {
     elements.projectModal.addEventListener('click', event => {
+      const step = event.target.closest('.case-pager [data-step]');
+      if (step) stepProject(Number(step.dataset.step));
       if (event.target === elements.projectModal) {
         requestCloseProjectModal();
       }
@@ -1072,6 +1174,8 @@ const init = () => {
   renderServices();
   renderFilters();
   renderProjects();
+  window.setupStudio?.();
+  window.logoMotion?.setup();
   setupRevealAnimations();
   setupInteractions();
   const sharedProject = elements.projectModal && projectFromUrl();

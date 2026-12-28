@@ -101,11 +101,26 @@ const endpoint = new Promise((resolve, reject) => {
   await follow('.nav-logo', 'index.html');
   await follow('.hero-ctas .btn-primary', 'work.html');
   console.log('PASS: six standalone pages, responsive navigation, footer and home links.');
-  assert.equal(await evaluate('document.querySelectorAll(".portfolio-card").length'), 12);
+  assert.equal(await evaluate('document.querySelectorAll(".portfolio-card").length'), 22);
   assert.equal(await evaluate('document.querySelectorAll(".portfolio-card.project-6").length'), 1);
-  assert.equal(await evaluate('document.querySelectorAll(".portfolio-card.is-featured.is-spotlight").length'), 9);
+  assert.equal(await evaluate('document.querySelectorAll(".brand-grid .portfolio-card").length'), 8);
+  assert.equal(await evaluate('document.querySelectorAll(".brand-swatches").length'), 8);
+  assert.equal(await evaluate('document.querySelectorAll(".logo-grid .portfolio-card").length'), 11);
+  const assertWidescreen = async selector => {
+    const valid = await evaluate(`(() => {
+      const frames = Array.from(document.querySelectorAll(${JSON.stringify(selector)}));
+      return frames.length > 0 && frames.every(frame => {
+        // Measure the frame before the hover perspective projects it onto the page.
+        const style = getComputedStyle(frame);
+        const width = parseFloat(style.width), height = parseFloat(style.height);
+        return width > 0 && Math.abs(width * 9 / 16 - height) < 1
+          && (!frame.matches("canvas") || frame.width * 9 === frame.height * 16);
+      });
+    })()`);
+    assert.ok(valid, 'Expected 16:9 framing for ' + selector);
+  };
   assert.equal(await evaluate('document.querySelectorAll(".project-3").length'), 0);
-  assert.equal(await evaluate('document.querySelector("#posterHeading").textContent'), 'Poster Design');
+  assert.equal(await evaluate('document.querySelector("#posterHeading").textContent'), 'Poster design.');
   assert.equal(await evaluate('document.querySelectorAll(".poster-grid .portfolio-card").length'), 3);
   assert.deepEqual(await evaluate('Array.from(document.links).filter(link => link.getAttribute("href").startsWith("#") && !document.getElementById(link.getAttribute("href").slice(1))).map(link => link.getAttribute("href"))'), []);
   assert.equal(await evaluate('document.querySelectorAll(".portfolio-card-overlay, .photo-placeholder-label, #testimonials, .realtime-feedback").length'), 0);
@@ -119,9 +134,23 @@ const endpoint = new Promise((resolve, reject) => {
     const layout = await evaluate(`({ width: innerWidth, scroll: document.documentElement.scrollWidth, columns: getComputedStyle(document.querySelector('#portfolioGrid')).gridTemplateColumns.split(' ').length })`);
     assert.ok(layout.scroll <= width, `Overflow at ${width}: ${layout.scroll}`);
     assert.equal(layout.columns, width <= 600 ? 1 : 2);
-    assert.ok(await evaluate(`Array.from(document.querySelectorAll('.portfolio-card.is-featured')).every(card => {const bounds = card.getBoundingClientRect(); const grid = document.querySelector('#portfolioGrid').getBoundingClientRect(); return Math.abs(bounds.width - grid.width) < 1 && getComputedStyle(card).gridTemplateColumns.split(' ').length === ${width <= 900 ? 1 : 2};})`), "Every featured card should span the gallery and adapt its content at " + width);
-    const posterRows = await evaluate(`new Set(Array.from(document.querySelectorAll('.poster-grid img'), img => img.offsetTop + img.closest('article').offsetTop)).size`);
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".brand-grid")).gridTemplateColumns.split(" ").length'), width <= 760 ? 1 : 2);
+    assert.ok(await evaluate(`Array.from(document.querySelectorAll('.brand-mount, .poster-mount')).every(mount => {
+      const img = mount.querySelector("img");
+      const frame = mount.getBoundingClientRect();
+      const bounds = img.getBoundingClientRect();
+      return bounds.width > 0 && bounds.height > 0 && bounds.top >= frame.top && bounds.bottom <= frame.bottom
+        && bounds.left >= frame.left && bounds.right <= frame.right
+        && Math.abs(bounds.height - bounds.width * img.getAttribute("height") / img.getAttribute("width")) < 1;
+    })`), 'Uncropped boards and posters at ' + width);
+    const posterRows = await evaluate(`new Set(Array.from(document.querySelectorAll('.poster-grid img'), img => Math.round(img.getBoundingClientRect().top))).size`);
     assert.equal(posterRows, width <= 760 ? 3 : 1, 'Poster layout at ' + width);
+    const logoRows = await evaluate(`Array.from(document.querySelectorAll('.logo-grid .portfolio-card')).reduce((rows, card) => {
+      rows[card.offsetTop] = (rows[card.offsetTop] || 0) + 1;
+      return rows;
+    }, {})`);
+    assert.deepEqual(Object.values(logoRows), width <= 600 ? Array(11).fill(1) : width <= 900 ? [1,2,2,2,2,2] : [2,3,3,3], 'Logo rows at ' + width);
+    await assertWidescreen('.logo-grid .portfolio-card-bg, .logo-grid img');
   }
   // Every project opens its complete artwork.
   await send('Emulation.setDeviceMetricsOverride', {width:601, height:900, deviceScaleFactor:1, mobile:false});
@@ -133,7 +162,6 @@ const endpoint = new Promise((resolve, reject) => {
     [1, 'Bold Lobo', 'assets/images/projects/bold-lobo-brandboard.png'],
     [2, 'Curve', 'assets/images/projects/curve-brandboard.png'],
     [4, 'NEXORA Branding', 'assets/images/projects/nexora-branding.png'],
-    [9, 'Monochrome Logofolio 2026', 'assets/images/projects/Monochrome Logofolio 2026.png'],
     [10, 'POD', 'assets/images/projects/POD luxury streetwear brand collage.png'],
     [6, 'Ray Inc.', 'assets/images/projects/Ray Inc. Brand Identity Board.png'],
     [11, 'A New Chapter in Japan', 'assets/images/projects/A New Chapter in Japan.png'],
@@ -158,7 +186,7 @@ const endpoint = new Promise((resolve, reject) => {
     await closeModal();
     assert.equal(await evaluate('document.activeElement.dataset.id'), String(id));
   }
-  console.log('PASS: nine featured previews, three posters, full images, project details, and restored focus.');
+  console.log('PASS: eight featured previews, three posters, full images, project details, and restored focus.');
   // Mobile Back returns to the same gallery; Forward restores the earlier project view.
   await send('Emulation.setDeviceMetricsOverride', {width:375, height:900, deviceScaleFactor:1, mobile:true});
   await evaluate('document.querySelector(".project-5").scrollIntoView({block:"center", behavior:"instant"})');
@@ -254,7 +282,29 @@ const endpoint = new Promise((resolve, reject) => {
   await follow('#navDrawer a[href="services.html"]', 'services.html');
   assert.equal(await evaluate('document.querySelectorAll(".service-card").length'), 4);
   assert.equal(await evaluate('document.querySelector("#service-social-media-design a").getAttribute("href")'), 'contact.html');
+  const checkStudio = async (type, count, first, second) => {
+    const originalWidth = await evaluate('innerWidth');
+    assert.equal(await evaluate('document.querySelectorAll("main h1.studio-title").length'), 1);
+    assert.equal(await evaluate('document.querySelectorAll(".studio-sculpture canvas").length'), 1);
+    assert.equal(await evaluate(`document.querySelectorAll(".${type}-mount").length`), count);
+    for (const width of [320,390,600,760,768,1024,1440]) {
+      await send('Emulation.setDeviceMetricsOverride', {width, height:900, deviceScaleFactor:1, mobile:false});
+      assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), type + ' gallery overflow at ' + width);
+    }
+    await send('Emulation.setDeviceMetricsOverride', {width:originalWidth, height:900, deviceScaleFactor:1, mobile:false});
+    await evaluate('document.querySelector(".browse-projects").click()');
+    assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), first);
+    await evaluate('document.querySelector(".case-pager button:last-child").click()');
+    assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), second);
+    assert.equal(await evaluate('document.querySelector(".case-pager span").textContent'), '2 / ' + count);
+    assert.equal(await evaluate('history.state.portfolioProject === Number(document.querySelector("#modalInner").dataset.id)'), true);
+    await evaluate('document.querySelector(".case-pager button:first-child").click()');
+    assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), first);
+    await closeModal();
+    assert.ok(await evaluate('document.activeElement.classList.contains("browse-projects")'));
+  };
   await follow('#service-poster-design a', 'work.html?category=poster-design');
+  await checkStudio('poster', 3, 'A New Chapter in Japan', 'BMW M4 Motorsport');
   assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".portfolio-card"), card => card.dataset.id)'), ['11', '12', '13']);
   await follow('[data-category=All]', 'work.html');
   await follow('[data-category="Poster Design"]', 'work.html?category=poster-design');
@@ -264,15 +314,104 @@ const endpoint = new Promise((resolve, reject) => {
   await closeModal();
   await follow('[data-category=Logo]', 'work.html?category=logo');
   assert.equal(await evaluate('document.querySelector(".poster-section")'), null);
-  assert.equal(await evaluate('document.querySelectorAll(".portfolio-card").length'), 6);
-  assert.equal(await evaluate('document.querySelectorAll(".portfolio-card.project-10").length'), 1);
-  assert.equal(await evaluate('document.querySelectorAll(".portfolio-card.project-6").length'), 1);
-  await evaluate('document.querySelector(".portfolio-card.project-6").click()');
-  assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), 'Ray Inc.');
-  assert.equal(await evaluate('document.querySelector(".modal-hero-img-src").getAttribute("src")'), 'assets/images/projects/Ray Inc. Brand Identity Board.png');
+  assert.equal(await evaluate('document.querySelectorAll("main h1").length'), 1);
+  assert.equal(await evaluate('document.querySelector("main h1").id'), 'logoHeading');
+  assert.equal(await evaluate('document.querySelectorAll(".logo-sculpture canvas").length'), 1);
+  const logoWidth = await evaluate('innerWidth');
+  for (const width of [320, 360, 390, 480, 600, 760, 768, 900, 1024, 1440]) {
+    await send('Emulation.setDeviceMetricsOverride', {width, height:900, deviceScaleFactor:1, mobile:false});
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Logo page overflow at ' + width);
+    await assertWidescreen('.logo-mount, .logo-grid .portfolio-card-bg');
+  }
+  await send('Emulation.setDeviceMetricsOverride', {width:logoWidth, height:900, deviceScaleFactor:1, mobile:false});
+  const logoNames = ['Everlast', 'ELGATO', 'Bold Lobo', 'Curve', 'NEXORA', 'Ray Inc.', 'Flash', 'POD', 'ORIVEX', 'YAX', 'Pine'];
+  assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".portfolio-card .pcard-title"), el => el.textContent)'), logoNames);
+  for (const [index, name] of logoNames.entries()) {
+    const card = `document.querySelectorAll(".logo-grid .portfolio-card")[${index}]`;
+    const src = await evaluate(`${card}.querySelector("img").getAttribute("src")`);
+    assert.ok(src.startsWith('assets/images/logos/wide/'));
+    await evaluate(`${card}.focus(); ${card}.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter", bubbles:true}))`);
+    assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), name);
+    assert.equal(await evaluate('document.querySelector(".modal-hero-image-link").getAttribute("href")'), src);
+    assert.equal(await evaluate('document.querySelectorAll(".logo-preview img").length'), name === 'POD' ? 2 : 1);
+    assert.equal(await evaluate('document.querySelector(".logo-preview canvas")'), null, 'Respect reduced motion');
+    assert.equal(await evaluate(`(async () => {
+      const imgs = Array.from(document.querySelectorAll(".logo-preview img"));
+      await Promise.all(imgs.map(img => img.decode()));
+      return imgs.every(img => img.src.includes('/images/logos/wide/') && img.naturalWidth * 9 === img.naturalHeight * 16
+        && img.naturalWidth === Number(img.getAttribute('width')) && img.naturalHeight === Number(img.getAttribute('height'))
+        && img.closest('a').href === img.src);
+    })()`), true, name);
+    await assertWidescreen('.logo-stage, .logo-stage img');
+    assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
+    await closeModal();
+    assert.equal(await evaluate(`document.activeElement === ${card}`), true);
+  }
+  // Explicit playback works with reduced motion and adds only one history entry.
+  await evaluate('document.querySelector(".play-logos").click()');
+  const motionAction = action => evaluate(`document.querySelector('[data-motion="${action}"]').click()`);
+  const waitForMotion = selector => evaluate(`new Promise(resolve => {
+    let tries = 0;
+    function check() {
+      if (document.querySelector(${JSON.stringify(selector)})) resolve(true);
+      else if (++tries > 180) resolve(false);
+      else requestAnimationFrame(check);
+    }
+    check();
+  })`);
+  assert.ok(await waitForMotion('.logo-stage canvas'));
+  await motionAction('play');
+  assert.equal(await evaluate('document.querySelector("[data-motion=play]").textContent'), 'Resume');
+  await assertWidescreen('.logo-stage canvas');
+  await motionAction('play');
+  assert.equal(await evaluate('document.querySelector("[data-motion=play]").textContent'), 'Pause');
+  await motionAction('next');
+  assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), 'ELGATO');
+  assert.equal(await evaluate('new URL(location).searchParams.get("project")'), 'elgato-logo');
+  await motionAction('previous');
+  await motionAction('previous');
+  assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), 'Pine');
+  await motionAction('replay');
+  assert.ok(await waitForMotion('.logo-stage canvas'));
   await closeModal();
+  assert.equal(await evaluate('document.activeElement.classList.contains("play-logos")'), true);
+  assert.equal(await evaluate('document.querySelectorAll(".logo-preview canvas, .logo-grid canvas").length'), 0);
+  // Finish scrolling before enabling playback so the observed cards stay in view.
+  await evaluate('document.querySelector(".logo-grid").scrollIntoView({behavior:"instant"}); new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  assert.ok(await waitForMotion('.logo-grid canvas'));
+  await assertWidescreen('.logo-grid canvas');
+  assert.equal(await evaluate('document.querySelectorAll(".logo-grid canvas").length'), 1);
+  assert.ok(await evaluate(`(() => {
+    const mount = document.querySelector('.logo-mount');
+    const panel = mount.querySelector('.portfolio-card-bg');
+    const rect = mount.getBoundingClientRect();
+    mount.dispatchEvent(new PointerEvent('pointermove', {pointerType:'mouse',clientX:rect.left+10,clientY:rect.top+10}));
+    const lit = panel.style.getPropertyValue('--shine');
+    mount.dispatchEvent(new PointerEvent('pointerleave'));
+    return !!lit && !panel.style.getPropertyValue('--shine');
+  })()`));
+  await evaluate('document.querySelector(".project-21").click()');
+  assert.ok(await waitForMotion('.logo-stage canvas'));
+  assert.equal(await evaluate('document.querySelectorAll(".logo-grid canvas").length'), 0);
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await closeModal();
+  await evaluate('document.querySelector(".collection-link").click()');
+  await waitForPage('work.html?category=logo&project=9');
+  assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), 'Monochrome Logofolio 2026');
+  assert.equal(await evaluate('document.querySelector(".modal-hero-img-src").getAttribute("src")'), 'assets/images/projects/Monochrome Logofolio 2026.png');
+  await closeModal();
+  assert.equal(await evaluate('document.activeElement.classList.contains("collection-link")'), true);
+  await send('Page.navigate', {url:new URL('work.html?category=logo&project=ray-inc-logo', homeUrl).href});
+  await waitForPage('work.html?category=logo&project=ray-inc-logo');
+  assert.equal(await evaluate('document.querySelector(".modal-hero-img-src").getAttribute("src")'), 'assets/images/logos/wide/ray-inc.png');
+  await closeModal();
+  console.log('PASS: standalone logo previews, POD variants, original collection and shared logo link.');
   await follow('[data-category=Branding]', 'work.html?category=branding');
-  assert.equal(await evaluate('document.querySelectorAll(".portfolio-card").length'), 7);
+  await checkStudio('brand', 8, 'Everlast', 'Flash');
+  assert.equal(await evaluate('document.querySelectorAll(".portfolio-card").length'), 8);
+  assert.equal(await evaluate('document.querySelector(".logo-section")'), null);
+  assert.equal(await evaluate('document.querySelector(".project-2 img").getAttribute("src")'), 'assets/images/projects/curve-brandboard.png');
   assert.equal(await evaluate('document.querySelectorAll(".portfolio-card.project-10").length'), 1);
   assert.equal(await evaluate('document.querySelectorAll(".portfolio-card.project-6").length'), 1);
   assert.equal(await evaluate('document.querySelector(".filter-btn[aria-current]").dataset.category'), 'Branding');

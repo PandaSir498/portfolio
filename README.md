@@ -27,9 +27,14 @@ This repository's site is on the `master` branch at the repository root. In GitH
   how-i-work.html            Design process
   contact.html               Contact details and inquiry form
   css/style.css              Layout, responsive styles, and themes
+  css/studio.css             Work galleries, lighting and project previews
   js/script.js               Project data and page interactions
+  js/studio.js               Header illustrations and interactive panel lighting
+  js/logo-motion.js          Logo animations and playback
   assets/
     images/projects/         Portfolio artwork
+    images/logos/            Original logo previews
+    images/logos/wide/       16:9 gallery and animation artwork
     images/profile/          Portrait and about photo
     documents/               Downloadable resume
 scripts/
@@ -42,9 +47,11 @@ docs/archive/              Historical task notes
 - Edit the HTML file for each page. Keep the main navigation, mobile menu and footer links consistent across the six pages.
 - Link directly to a category using `work.html?category=poster-design`, `work.html?category=logo` or `work.html?category=branding`.
 - Edit `PROJECT_DATA` and `SERVICES_DATA` in `js/script.js`.
-- Each project has an `overview` and `results` describing the artwork. Set `width` and `height` to the image dimensions in pixels. Featured projects also use a gallery `summary`. Posters use `alt` for the image description.
-- Project artwork uses the full brand board with a link to open the original image. Light and dark variants follow the selected theme.
-- Edit colors, spacing, themes, and breakpoints in `css/style.css`.
+- Case studies have an `overview` and `results` describing the artwork. Set `width` and `height` to the image dimensions in pixels. Featured projects also use a gallery `summary`. Posters use `alt` for the image description.
+- Keep full boards in Branding. Light and dark board variants follow the selected theme.
+- Add 16:9 PNGs in `assets/images/logos/wide/` using `logoProject(id, filenameWithoutExtension, title, alt)` in `PROJECT_DATA`. Each logo needs its own ID. The default size is 720 × 405. The optional fifth argument accepts `{ width, variant: { image, alt } }` for another width or a second version of the same size.
+- Logo animations play one at a time as cards enter view. **Play all** runs the full sequence in gallery order. Reduced motion disables automatic playback. To tailor a new logo’s animation, add its filename without the extension to `drawMark` in `js/logo-motion.js`. Coordinates use the original 720 × 540 pixels.
+- Edit sitewide colors and layout in `css/style.css`. Work page headings, panel colors and gallery breakpoints are in `css/studio.css`.
 - Keep asset paths relative to `index.html`, such as `assets/images/projects/elgato-brand-identity.png`.
 
 The contact form uses EmailJS. Its public key is initialized in `contact.html`. Service and template settings are in `js/script.js`. Delivery requires internet access and a working EmailJS configuration. Google Fonts also loads from the internet.
