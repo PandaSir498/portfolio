@@ -234,7 +234,7 @@ window.logoMotion = (() => {
   function setup() {
     cards = qa('.logo-grid .portfolio-card');
     logos = PROJECT_DATA.filter(project => project.category === 'Logo' && !project.collection);
-    q('.play-logos')?.addEventListener('click', () => openProjectModal(logos[0].id, false, true));
+    q('.play-logos')?.addEventListener('click', () => openProjectModal(logos[0].id, { trigger: 'play' }));
     if (cards.length && 'IntersectionObserver' in window) {
       const observer = new IntersectionObserver(entries => {
         for (const entry of entries) {
@@ -281,6 +281,7 @@ window.logoMotion = (() => {
   function updateCount() {
     q('.logo-count', preview).textContent = String(index + 1).padStart(2, '0') + ' of ' + logos.length;
     preview.dataset.id = logos[index].id;
+    elements.modalInner.dataset.id = logos[index].id;
   }
 
   function selectLogo(step) {

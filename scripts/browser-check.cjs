@@ -11,7 +11,7 @@ const browser = spawn(process.env.BROWSER_PATH || 'C:\\Program Files (x86)\\Micr
   `--user-data-dir=${profile}`, 'about:blank',
 ], { windowsHide: true });
 let socket;
-const timer = setTimeout(() => { browser.kill(); process.exit(1); }, 45000);
+const timer = setTimeout(() => { browser.kill(); process.exit(1); }, 65000);
 const endpoint = new Promise((resolve, reject) => {
   const poll = setInterval(() => {
     try {
@@ -69,7 +69,12 @@ const endpoint = new Promise((resolve, reject) => {
   const waitForPage = async path => {
     const expected = new URL(path, homeUrl).href;
     for (let attempt = 0; attempt < 100; attempt++) {
-      if (await evaluate(`location.href === ${JSON.stringify(expected)} && document.readyState === 'complete' && !!window.portfolioCampaign`)) return;
+      try {
+        if (await evaluate(`location.href === ${JSON.stringify(expected)} && document.readyState === 'complete' && !!window.portfolioCampaign`)) return;
+      } catch (error) {
+        // Legacy links can replace the document while DevTools is reading its URL.
+        if (error.code !== -32000 || !/navigated|context was destroyed/i.test(error.message)) throw error;
+      }
       await new Promise(resolve => setTimeout(resolve, 50));
     }
     throw Error('Page did not load: ' + path);
@@ -81,15 +86,111 @@ const endpoint = new Promise((resolve, reject) => {
   const pages = ['index.html', 'about.html', 'services.html', 'work.html', 'how-i-work.html', 'contact.html'];
   await send('Page.navigate', {url: homeUrl.href});
   await waitForPage('index.html');
+  assert.equal(await evaluate('document.querySelector(".intro")'), null, 'Reduced motion bypasses intro');
+  assert.equal(await evaluate('sessionStorage.getItem("ayush-intro")'), null);
+
+  const checkEntrance = async () => {
+    const motionPreference = value => send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-motion', value }]
+    });
+    const visit = async path => {
+      await send('Page.navigate', {url: new URL(path, homeUrl).href});
+      await waitForPage(path);
+    };
+    const resize = width => send('Emulation.setDeviceMetricsOverride',
+      { width, height: 820, deviceScaleFactor: 1, mobile: false });
+    const waitUntil = async condition => {
+      for (let i = 0; i < 120; i++) {
+        if (await evaluate(condition)) return;
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+      throw Error('Timed out waiting for ' + condition);
+    };
+
+    await motionPreference('no-preference');
+    await resize(1280);
+    await visit('index.html?entrance');
+    await waitUntil('document.documentElement.classList.contains("intro-playing")');
+    assert.equal(await evaluate('document.querySelector(".intro-name").textContent'), 'Ayush Adhikari');
+    assert.equal(await evaluate('document.querySelector(".intro-mark").textContent'), 'AA/');
+    assert.equal(await evaluate('document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest(".intro") !== null'), true);
+    await waitUntil('document.querySelector("#hero").classList.contains("hero-entering")');
+    await waitUntil('!document.querySelector(".hero-entering")');
+    assert.equal(await evaluate('document.querySelector(".intro")'), null);
+    assert.equal(await evaluate('getComputedStyle(document.querySelector("#hero")).opacity'), '1');
+    assert.equal(await evaluate('document.querySelectorAll(".hero-word").length'), 2);
+    assert.equal(await evaluate('document.querySelector("h1").getAttribute("aria-label")'), 'Ayush Adhikari');
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".hero-period")).backgroundColor'), 'rgb(36, 87, 230)');
+    assert.ok(await evaluate('getComputedStyle(document.querySelector(".btn-primary")).transitionProperty.includes("scale")'));
+    const [x, y] = await evaluate(`(() => {
+      const box = document.querySelector('.magnetic').getBoundingClientRect();
+      return [box.left + box.width * .7, box.top + box.height * .5];
+    })()`);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+    if (await evaluate('matchMedia("(pointer: fine) and (hover: hover)").matches')) {
+      await waitUntil('!!document.querySelector(".magnetic").style.getPropertyValue("--pull-x")');
+      // The approach effect should activate before the cursor enters a CTA.
+      const near = await evaluate(`(() => {
+        const box = document.querySelector('.hero-ctas .btn-primary').getBoundingClientRect();
+        return {x:box.left-18,y:box.top+box.height/2};
+      })()`);
+      await send('Input.dispatchMouseEvent', {type:'mouseMoved', ...near});
+      await waitUntil('parseFloat(document.querySelector(".hero-ctas .btn-primary").style.getPropertyValue("--pull-x")) < 0');
+      assert.ok(await evaluate('Math.abs(parseFloat(document.querySelector(".hero-ctas .btn-primary").style.getPropertyValue("--pull-x"))) <= 8'));
+      assert.equal(await evaluate('document.querySelector(".nav-links .nav-hire").style.getPropertyValue("--pull-x")'), '');
+      await send('Input.dispatchMouseEvent', {type:'mouseMoved',x:0,y:0});
+      await waitUntil('!document.querySelector(".hero-ctas .btn-primary").style.getPropertyValue("--pull-x")');
+    }
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 0, y: 0 });
+    const point = await evaluate(`(() => {
+      const box = document.querySelector('.btn-primary').getBoundingClientRect();
+      return {x: box.left + box.width / 2, y: box.top + box.height / 2};
+    })()`);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point });
+    await send('Input.dispatchMouseEvent', { type: 'mousePressed', button:'left', clickCount:1, ...point });
+    await waitUntil('parseFloat(getComputedStyle(document.querySelector(".btn-primary")).scale) < 1');
+    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', button:'left', x:0, y:0 });
+    await visit('index.html?return');
+    assert.equal(await evaluate('document.querySelector(".intro")'), null, 'Skip repeat visits');
+    for (const width of [320, 390, 601, 768, 1024, 1440]) {
+      await resize(width);
+      assert.ok(await evaluate(`Array.from(document.querySelectorAll('.hero-line')).every(line => {
+        const edge = innerWidth > 700 ? document.querySelector('.hero-image').getBoundingClientRect().left
+          : document.documentElement.clientWidth;
+        return line.getBoundingClientRect().right < edge;
+      })`), 'Kinetic text fits at ' + width);
+    }
+    await resize(360);
+    await evaluate('sessionStorage.removeItem("ayush-intro")');
+    await visit('index.html?mobile');
+    await waitUntil('document.documentElement.classList.contains("intro-playing")');
+    await send('Input.dispatchKeyEvent', {type:'keyDown', key:'Escape'});
+    assert.equal(await evaluate('document.querySelector(".intro")'), null, 'Keyboard skip');
+    await evaluate('document.querySelector("#burgerBtn").click()');
+    await waitUntil('getComputedStyle(document.querySelector("#burgerBtn span:nth-child(2)")).opacity === "0"');
+    await visit('services.html');
+    await waitUntil('document.querySelectorAll(".heading-line.visible").length === 2');
+    await evaluate('window.scrollTo({top: document.body.scrollHeight, behavior: "instant"})');
+    await waitUntil('document.querySelector(".service-card:last-child.visible") && document.querySelector(".footer-logo.visible")');
+    await motionPreference('reduce');
+    await visit('index.html');
+    console.log('PASS: intro, hero, session replay prevention, pointer, mobile skip, drawer and reduced motion.');
+  };
+  await checkEntrance();
+  const services = ['Logo Design', 'Brand Identity', 'Poster Design'];
   for (const path of pages) {
     if (path !== 'index.html') await follow(`.nav-links a[href="${path}"]`, path);
     assert.equal(await evaluate('document.querySelectorAll("main h1").length'), 1);
+    assert.deepEqual(await evaluate(`JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).knowsAbout`), services, path);
+    if (path === 'contact.html') {
+      assert.deepEqual(await evaluate('Array.from(document.querySelectorAll("#service option"), option => option.value)'), ['', ...services, 'Other']);
+    }
     for (const menu of ['.nav-links', '#navDrawer', '.footer-links']) {
       assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${menu} a[href$=".html"]'), a => a.getAttribute('href'))`), pages);
       assert.equal(await evaluate(`document.querySelector('${menu} [aria-current="page"]').getAttribute('href')`), path);
     }
     assert.deepEqual(await evaluate('Array.from(document.links).filter(link => link.hash && link.getAttribute("href").startsWith("#") && !document.getElementById(link.hash.slice(1))).map(link => link.href)'), []);
-    for (const width of [320, 360, 390, 430, 600, 601, 680, 768, 900, 901, 1024, 1280, 1440, 1920]) {
+    for (const width of [320, 360, 375, 390, 430, 600, 601, 680, 768, 900, 901, 1024, 1280, 1440, 1920, 2560]) {
       await send('Emulation.setDeviceMetricsOverride', {width, height:900, deviceScaleFactor:1, mobile:false});
       assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Overflow on ' + path + ' at ' + width);
       assert.ok(await evaluate('document.querySelector("main h1").getBoundingClientRect().top >= document.querySelector("#navbar").getBoundingClientRect().bottom'), 'Heading hidden on ' + path);
@@ -145,12 +246,10 @@ const endpoint = new Promise((resolve, reject) => {
     })`), 'Uncropped boards and posters at ' + width);
     const posterRows = await evaluate(`new Set(Array.from(document.querySelectorAll('.poster-grid img'), img => Math.round(img.getBoundingClientRect().top))).size`);
     assert.equal(posterRows, width <= 760 ? 3 : 1, 'Poster layout at ' + width);
-    const logoRows = await evaluate(`Array.from(document.querySelectorAll('.logo-grid .portfolio-card')).reduce((rows, card) => {
-      rows[card.offsetTop] = (rows[card.offsetTop] || 0) + 1;
-      return rows;
-    }, {})`);
-    assert.deepEqual(Object.values(logoRows), width <= 600 ? Array(11).fill(1) : width <= 900 ? [1,2,2,2,2,2] : [2,3,3,3], 'Logo rows at ' + width);
-    await assertWidescreen('.logo-grid .portfolio-card-bg, .logo-grid img');
+    assert.equal(await evaluate('document.querySelectorAll(".logo-grid .portfolio-card:not([hidden])").length'), 1, 'One logo visible at ' + width);
+    assert.equal(await evaluate('document.querySelector(".logo-grid .portfolio-card:not([hidden]) .pcard-title").textContent'), 'Everlast');
+    assert.ok(await evaluate('Array.from(document.querySelectorAll(".logo-grid .portfolio-card[hidden]")).every(card => card.getClientRects().length === 0 && card.inert && card.tabIndex === -1)'));
+    await assertWidescreen('.logo-grid .portfolio-card:not([hidden]) .portfolio-card-bg, .logo-grid .portfolio-card:not([hidden]) img');
   }
   // Every project opens its complete artwork.
   await send('Emulation.setDeviceMetricsOverride', {width:601, height:900, deviceScaleFactor:1, mobile:false});
@@ -173,12 +272,13 @@ const endpoint = new Promise((resolve, reject) => {
       const image = document.querySelector('.project-${id} img');
       image.loading = 'eager';
       await image.decode();
-      return image.naturalWidth === Number(image.getAttribute('width')) && image.naturalHeight === Number(image.getAttribute('height'));
+      const ratio = Number(image.getAttribute('width')) / Number(image.getAttribute('height'));
+      return image.naturalWidth > 0 && Math.abs(image.naturalWidth / image.naturalHeight - ratio) < .003;
     })()`), true, 'Artwork dimensions for ' + title);
     await evaluate(`document.querySelector('.project-${id}').click()`);
     assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), title);
     assert.equal(await evaluate('document.querySelector(".modal-hero-img-src").getAttribute("src")'), image);
-    assert.equal(await evaluate('(async () => {await document.querySelector(".modal-hero-img-src").decode(); return true;})()'), true);
+    assert.equal(await evaluate('(async () => {await document.querySelector(".modal-hero-img-src").decode(); const img=document.querySelector(".modal-hero-img-src");return Math.abs(img.naturalWidth / img.naturalHeight - img.width / img.height) < .025;})()'), true);
     assert.equal(await evaluate('document.querySelectorAll(".modal-process .process-step").length'), 4);
     assert.ok(await evaluate('Array.from(document.querySelectorAll(".process-step-title")).every(el => el.scrollWidth <= el.clientWidth)'), 'Process heading overflow for ' + title);
     assert.equal(await evaluate('document.querySelector(".modal-results .modal-section-title").textContent'), 'Results');
@@ -226,6 +326,9 @@ const endpoint = new Promise((resolve, reject) => {
   // Drag the music card with real mouse and touch input; preserve the existing player.
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await follow('.nav-links a[href="about.html"]', 'about.html');
+  assert.equal(await evaluate('document.querySelector(".music-player").hasAttribute("src")'), false);
+  await evaluate('document.querySelector(".music-load").click()');
+  assert.equal(await evaluate('document.querySelector(".music-player:not([hidden])").src'), 'https://open.spotify.com/embed/track/4cluDES4hQEUhmXj6TXkSo?utm_source=generator');
   await evaluate(`window.musicFrameBefore = document.querySelector('.music-player'); document.querySelector('.music-card').scrollIntoView({block:'center', behavior:'instant'})`);
   await new Promise(resolve => setTimeout(resolve, 750));
   const handlePoint = await evaluate(`(() => { const r = document.querySelector('.music-drag-handle').getBoundingClientRect(); return {x:r.left + 40, y:r.top + r.height/2}; })()`);
@@ -268,6 +371,7 @@ const endpoint = new Promise((resolve, reject) => {
   await evaluate('document.querySelector("#burgerBtn").click()');
   await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
   assert.equal(await evaluate('document.querySelector("#navDrawer").inert'), false);
+  assert.ok(await evaluate('["main","footer",".skip-link"].every(selector => document.querySelector(selector).inert)'));
   assert.equal(await evaluate('document.body.style.overflow'), 'hidden');
   assert.equal(await evaluate('document.activeElement.getAttribute("href")'), 'index.html');
   await evaluate('document.querySelector("#themeToggle").click()');
@@ -277,15 +381,46 @@ const endpoint = new Promise((resolve, reject) => {
   assert.equal(await evaluate('getComputedStyle(document.querySelector("#navDrawer")).visibility'), 'visible');
   await evaluate('document.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape"}))');
   assert.equal(await evaluate('document.querySelector("#navDrawer").inert'), true);
+  assert.ok(await evaluate('["main","footer",".skip-link"].every(selector => !document.querySelector(selector).inert)'));
   assert.equal(await evaluate('document.body.style.overflow'), '');
   await evaluate('document.querySelector("#burgerBtn").click()');
   await follow('#navDrawer a[href="services.html"]', 'services.html');
-  assert.equal(await evaluate('document.querySelectorAll(".service-card").length'), 4);
-  assert.equal(await evaluate('document.querySelector("#service-social-media-design a").getAttribute("href")'), 'contact.html');
+  assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".service-title"), el => el.textContent)'), services);
+  assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".service-number"), el => el.textContent)'), ['01', '02', '03']);
+  await evaluate('document.querySelector("#service-poster-design button").click()');
+  assert.equal(await evaluate('document.querySelector("#service-poster-design-body").hidden'), false);
+  assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".service-detail a"), link => link.getAttribute("href"))'),
+    ['work.html?category=logo', 'work.html?category=branding', 'work.html?category=poster-design']);
+  const resizeServices = async width => {
+    await send('Emulation.setDeviceMetricsOverride', {width, height:900, deviceScaleFactor:1, mobile:false});
+    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+  };
+  const openServices = () => evaluate('Array.from(document.querySelectorAll(".service-detail:not([hidden])"), panel => panel.id)');
+  await resizeServices(801);
+  assert.equal((await openServices()).length, 3);
+  assert.equal(await evaluate('document.querySelector(".service-trigger")'), null);
+  await resizeServices(800);
+  assert.deepEqual(await openServices(), ['service-logo-design-body', 'service-poster-design-body']);
+  await resizeServices(375);
+  await send('Page.navigate', {url:new URL('services.html?test=links#service-brand-identity', homeUrl).href});
+  await waitForPage('services.html?test=links#service-brand-identity');
+  assert.deepEqual(await openServices(), ['service-brand-identity-body']);
+  assert.ok(await evaluate(`(async () => {
+    const art = document.querySelector('#service-brand-identity img');
+    art.loading = 'eager';
+    applyTheme('dark', false);
+    await art.decode();
+    return art.currentSrc.endsWith('/5-dark.webp');
+  })()`));
+  await evaluate('applyTheme("light", false); location.hash = "service-poster-design"');
+  await resizeServices(375);
+  assert.deepEqual(await openServices(), ['service-brand-identity-body', 'service-poster-design-body']);
+  assert.equal(await evaluate('document.querySelector("#service-poster-design button").getAttribute("aria-expanded")'), 'true');
+  console.log('PASS: mobile service links, panel state across breakpoints and themed artwork.');
   const checkStudio = async (type, count, first, second) => {
     const originalWidth = await evaluate('innerWidth');
     assert.equal(await evaluate('document.querySelectorAll("main h1.studio-title").length'), 1);
-    assert.equal(await evaluate('document.querySelectorAll(".studio-sculpture canvas").length'), 1);
+    assert.equal(await evaluate('document.querySelectorAll(".studio-sculpture img").length'), 1);
     assert.equal(await evaluate(`document.querySelectorAll(".${type}-mount").length`), count);
     for (const width of [320,390,600,760,768,1024,1440]) {
       await send('Emulation.setDeviceMetricsOverride', {width, height:900, deviceScaleFactor:1, mobile:false});
@@ -302,6 +437,10 @@ const endpoint = new Promise((resolve, reject) => {
     assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), first);
     await closeModal();
     assert.ok(await evaluate('document.activeElement.classList.contains("browse-projects")'));
+    await travelHistory('forward');
+    assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), first);
+    await closeModal();
+    assert.ok(await evaluate('document.activeElement.classList.contains("browse-projects")'));
   };
   await follow('#service-poster-design a', 'work.html?category=poster-design');
   await checkStudio('poster', 3, 'A New Chapter in Japan', 'BMW M4 Motorsport');
@@ -311,22 +450,50 @@ const endpoint = new Promise((resolve, reject) => {
   assert.equal(await evaluate('document.querySelector(".filter-btn.active").dataset.category'), 'Poster Design');
   await evaluate('document.querySelector(".project-12").dispatchEvent(new KeyboardEvent("keydown", {key:"Enter", bubbles:true}))');
   assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), 'BMW M4 Motorsport');
+  await evaluate('document.querySelector(".zoom-art").click()');
+  assert.ok(await evaluate('document.querySelector(".project-modal").classList.contains("zoomed")'));
+  await send('Input.dispatchKeyEvent', { type:'keyDown', key:'Escape' });
+  assert.ok(await evaluate('document.querySelector(".project-modal.open:not(.zoomed)") !== null'));
+  await send('Input.dispatchKeyEvent', { type:'keyDown', key:'ArrowRight' });
+  assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), 'Babu Bhaiya and the Final File');
+  await send('Input.dispatchKeyEvent', { type:'keyDown', key:'ArrowLeft' });
+  assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), 'BMW M4 Motorsport');
   await closeModal();
   await follow('[data-category=Logo]', 'work.html?category=logo');
   assert.equal(await evaluate('document.querySelector(".poster-section")'), null);
   assert.equal(await evaluate('document.querySelectorAll("main h1").length'), 1);
   assert.equal(await evaluate('document.querySelector("main h1").id'), 'logoHeading');
-  assert.equal(await evaluate('document.querySelectorAll(".logo-sculpture canvas").length'), 1);
+  assert.equal(await evaluate('document.querySelectorAll(".logo-sculpture img").length'), 1);
   const logoWidth = await evaluate('innerWidth');
   for (const width of [320, 360, 390, 480, 600, 760, 768, 900, 1024, 1440]) {
     await send('Emulation.setDeviceMetricsOverride', {width, height:900, deviceScaleFactor:1, mobile:false});
     assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Logo page overflow at ' + width);
-    await assertWidescreen('.logo-mount, .logo-grid .portfolio-card-bg');
+    await assertWidescreen('.logo-grid .portfolio-card:not([hidden]) .logo-mount, .logo-grid .portfolio-card:not([hidden]) .portfolio-card-bg');
   }
   await send('Emulation.setDeviceMetricsOverride', {width:logoWidth, height:900, deviceScaleFactor:1, mobile:false});
   const logoNames = ['Everlast', 'ELGATO', 'Bold Lobo', 'Curve', 'NEXORA', 'Ray Inc.', 'Flash', 'POD', 'ORIVEX', 'YAX', 'Pine'];
   assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".portfolio-card .pcard-title"), el => el.textContent)'), logoNames);
+  const activeLogo = () => evaluate('document.querySelector(".logo-grid .portfolio-card:not([hidden]) .pcard-title").textContent');
+  const carouselStep = direction => evaluate(`document.querySelector('[data-logo-carousel="${direction}"]').click()`);
+  assert.equal(await activeLogo(), 'Everlast');
+  await carouselStep('prev');
+  assert.equal(await activeLogo(), 'Pine', 'Previous wraps to last logo');
+  await carouselStep('next');
+  assert.equal(await activeLogo(), 'Everlast', 'Next wraps to first logo');
+  await evaluate('document.querySelector(".logo-grid .portfolio-card:not([hidden])").focus()');
+  await send('Input.dispatchKeyEvent', {type:'keyDown', key:'ArrowRight'});
+  assert.equal(await activeLogo(), 'ELGATO');
+  assert.equal(await evaluate('document.activeElement === document.querySelector(".logo-grid .portfolio-card:not([hidden])")'), true);
+  await send('Input.dispatchKeyEvent', {type:'keyDown', key:'ArrowLeft'});
+  assert.equal(await activeLogo(), 'Everlast');
+  assert.equal(await evaluate('document.querySelectorAll(".logo-carousel-controls button").length'), 2, 'Only previous and next buttons are visible');
+  assert.equal(await evaluate('document.querySelector(".logo-carousel").getAttribute("aria-keyshortcuts")'), 'ArrowLeft ArrowRight Space');
+  await evaluate('document.querySelector(".logo-carousel").focus()');
+  await send('Input.dispatchKeyEvent', {type:'keyDown', key:' ', code:'Space'});
+  assert.match(await evaluate('document.querySelector(".logo-carousel-announcement").textContent'), /not enabled/, 'Reduced motion prevents auto cycling');
+
   for (const [index, name] of logoNames.entries()) {
+    assert.equal(await activeLogo(), name);
     const card = `document.querySelectorAll(".logo-grid .portfolio-card")[${index}]`;
     const src = await evaluate(`${card}.querySelector("img").getAttribute("src")`);
     assert.ok(src.startsWith('assets/images/logos/wide/'));
@@ -346,6 +513,7 @@ const endpoint = new Promise((resolve, reject) => {
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
     await closeModal();
     assert.equal(await evaluate(`document.activeElement === ${card}`), true);
+    await carouselStep('next');
   }
   // Explicit playback works with reduced motion and adds only one history entry.
   await evaluate('document.querySelector(".play-logos").click()');
@@ -368,6 +536,7 @@ const endpoint = new Promise((resolve, reject) => {
   await motionAction('next');
   assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), 'ELGATO');
   assert.equal(await evaluate('new URL(location).searchParams.get("project")'), 'elgato-logo');
+  assert.ok(await evaluate('history.state.portfolioProject === Number(document.querySelector("#modalInner").dataset.id)'));
   await motionAction('previous');
   await motionAction('previous');
   assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), 'Pine');
@@ -390,7 +559,9 @@ const endpoint = new Promise((resolve, reject) => {
     const lit = panel.style.getPropertyValue('--shine');
     mount.dispatchEvent(new PointerEvent('pointerleave'));
     return !!lit && !panel.style.getPropertyValue('--shine');
-  })()`));
+  })()`), 'Logo highlight should follow the pointer and clear on leave');
+  for (let i=0;i<7;i++) await carouselStep('next');
+  assert.equal(await activeLogo(), 'POD');
   await evaluate('document.querySelector(".project-21").click()');
   assert.ok(await waitForMotion('.logo-stage canvas'));
   assert.equal(await evaluate('document.querySelectorAll(".logo-grid canvas").length'), 0);
@@ -411,7 +582,7 @@ const endpoint = new Promise((resolve, reject) => {
   await checkStudio('brand', 8, 'Everlast', 'Flash');
   assert.equal(await evaluate('document.querySelectorAll(".portfolio-card").length'), 8);
   assert.equal(await evaluate('document.querySelector(".logo-section")'), null);
-  assert.equal(await evaluate('document.querySelector(".project-2 img").getAttribute("src")'), 'assets/images/projects/curve-brandboard.png');
+  assert.equal(await evaluate('document.querySelector(".project-2 img").getAttribute("src")'), 'assets/images/previews/2.webp');
   assert.equal(await evaluate('document.querySelectorAll(".portfolio-card.project-10").length'), 1);
   assert.equal(await evaluate('document.querySelectorAll(".portfolio-card.project-6").length'), 1);
   assert.equal(await evaluate('document.querySelector(".filter-btn[aria-current]").dataset.category'), 'Branding');
@@ -422,7 +593,7 @@ const endpoint = new Promise((resolve, reject) => {
   assert.equal(await evaluate('document.querySelector("#projectTitle").textContent'), 'ELGATO Branding');
   assert.equal(await evaluate('document.querySelector(".modal-hero-img-src").getAttribute("src")'), 'assets/images/projects/elgato-brand-identity.png');
   assert.equal(await evaluate('document.querySelector("#portfolio").inert'), true);
-  assert.equal(await evaluate('getComputedStyle(document.querySelector(".modal-title")).color'), 'rgb(17, 17, 17)');
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".modal-title")).color'), 'rgb(20, 20, 20)');
   await closeModal();
   assert.equal(await evaluate('document.activeElement.classList.contains("portfolio-card")'), true);
   assert.equal(await evaluate('document.querySelector("#portfolio").inert'), false);
@@ -446,6 +617,22 @@ const endpoint = new Promise((resolve, reject) => {
   await evaluate('document.querySelector("#fname").dispatchEvent(new Event("input"))');
   assert.equal(await evaluate('document.querySelector("#formStatus").offsetHeight'), 0);
   assert.equal(await evaluate('document.querySelector("#fname").hasAttribute("aria-invalid")'), false);
+  await evaluate(`document.querySelector('#contactForm').requestSubmit();
+    const lastNameField = document.querySelector('#lname');
+    lastNameField.dispatchEvent(new FocusEvent('blur'))`);
+  assert.ok(await evaluate('document.querySelector("#lname-hint") !== null'));
+  await evaluate(`lastNameField.value = 'User';
+    lastNameField.dispatchEvent(new Event('input'))`);
+  assert.ok(await evaluate('document.querySelector("#fname + #formStatus.visible") !== null'));
+  assert.equal(await evaluate('document.querySelector("#lname-hint")'), null);
+  await evaluate(`document.querySelector('#contactForm').reset();
+    const details = document.querySelector('#message');
+    details.value = 'Short';
+    details.dispatchEvent(new FocusEvent('blur'))`);
+  assert.ok(await evaluate('document.querySelector("#message-hint").textContent.includes("20")'));
+  await evaluate(`document.querySelector('#message').value = 'A project with sufficient detail.';
+    document.querySelector('#message').dispatchEvent(new Event('input'))`);
+  assert.equal(await evaluate('document.querySelector("[aria-invalid], .field-error, #formStatus.visible")'), null);
   await evaluate(`for (const [id,value] of Object.entries({fname:'Test',lname:'User',email:'test@example.com',message:'Please design a logo for my new business.'})) document.getElementById(id).value=value; document.querySelector('#contactForm').requestSubmit()`);
   assert.ok((await evaluate('document.querySelector("#formStatus").textContent')).includes('unavailable'));
   await evaluate(`window.emailjs = {send: () => {throw new Error('Simulated service failure')}}; document.querySelector('#contactForm').requestSubmit()`);
@@ -480,10 +667,9 @@ const endpoint = new Promise((resolve, reject) => {
   assert.ok((await evaluate('document.querySelector("#formStatus").textContent')).includes('earlier message was sent'));
   assert.deepEqual(runtimeErrors, []);
   console.log('PASS: cleanup, drawer scroll/focus, duplicate-submit prevention, no runtime exceptions.');
-  console.log('PASS: assets, 14 page widths, filters, drawer, modal focus, theme, validation, unavailable service, failed, delayed and successful submissions.');
+  console.log('PASS: assets, 16 page widths, filters, drawer, modal focus, theme, validation, unavailable service, failed, delayed and successful submissions.');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => {
   clearTimeout(timer);
   socket?.close();
   browser.kill();
 });
-

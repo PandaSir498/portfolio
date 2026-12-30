@@ -1,124 +1,92 @@
-// Sculptures and pointer lighting for the portfolio.
+// Work gallery controls. Decorative artwork is rendered once, offline.
 window.setupStudio = () => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-
-  // A stack of rotated sheets for the poster gallery.
-  function drawPaper(ctx) {
-    ctx.translate(500, 460);
-    ctx.rotate(-.24);
-    ctx.transform(1, -.14, .16, .67, 0, 0);
-    for (let i = 0; i < 62; i++) {
-      const t = i / 61;
-      ctx.save();
-      ctx.translate((t - .5) * 174, (t - .5) * -482);
-      ctx.rotate(1.38 * (t - .5));
-      const paper = ctx.createLinearGradient(-212, -290, 210, 330);
-      paper.addColorStop(0, '#c4e2ff');
-      paper.addColorStop(.19, '#619aff');
-      paper.addColorStop(.49, '#2d63df');
-      paper.addColorStop(.88, '#143da6');
-      paper.addColorStop(1, '#4e86ff');
-      ctx.fillStyle = paper;
-      ctx.shadowColor = '#041847a3';
-      ctx.shadowBlur = 16;
-      ctx.shadowOffsetY = 6;
-      ctx.beginPath();
-      ctx.roundRect(-225, -302, 450, 604, 10);
-      ctx.fill();
-      ctx.shadowColor = 'transparent';
-      ctx.fillStyle = 'rgba(4,24,80,' + .37 * (1 - t) + ')';
-      ctx.fill();
-      ctx.strokeStyle = '#a2caff';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.restore();
-    }
-  }
-
-  // Project pleated discs along a closed curve, painting the far side first.
-  // This illustration is drawn once, independently of the logo playback clock.
-  function drawSculpture(host) {
-    const art = document.createElement('canvas');
-    art.width = 1000;
-    art.height = 920;
-    const ctx = art.getContext('2d');
-    if (!ctx) return;
-    const { sin, cos, PI } = Math;
-    const series = host.dataset.series || host.closest('.studio-intro')?.dataset.series;
-    if (series === 'poster-design') {
-      drawPaper(ctx);
-      host.append(art);
-      return;
-    }
-    const point = series === 'social-media' ? t => ({
-      x: 2.65 * cos(t), y: 2.15 * sin(t), z: 1.4 * sin(3 * t),
-    }) : series === 'branding' ? t => ({
-      x: (2.43 + .53 * cos(5 * t)) * cos(t),
-      y: (2.43 + .53 * cos(5 * t)) * sin(t),
-      z: 1.12 * sin(5 * t),
-    }) : series === 'all' ? t => ({
-      x: 2.8 * cos(t), y: 2 * sin(2 * t), z: 1.37 * sin(t),
-    }) : t => ({
-      x: sin(t) + 2 * sin(2 * t),
-      y: 2 * cos(2 * t) - cos(t),
-      z: 1.4 * sin(3 * t),
-    });
-    const rings = Array.from({length: 184}, (_, i) => {
-      const t = i * 2 * PI / 184;
-      const p = point(t);
-      const next = point(t + .001);
-      const dx = next.x - p.x, dy = next.y - p.y, dz = next.z - p.z;
-      const tilt = Math.abs(dz) / Math.hypot(dx, dy, dz);
-      return { ...p, tilt, angle: Math.atan2(dy, dx) };
-    });
-    ctx.translate(500, 476);
-    ctx.rotate(series === 'branding' ? -.23 : -.44);
-    ctx.scale(119, 119);
-    for (const ring of rings.sort((a, b) => a.z - b.z)) {
-      const { x, y, z, angle, tilt } = ring;
-      ctx.save();
-      ctx.translate(x, y);
-      const light = ctx.createLinearGradient(-.38, -.65, .38, .65);
-      light.addColorStop(0, '#c3e5ff');
-      light.addColorStop(.16, '#70acff');
-      light.addColorStop(.44, '#326bf2');
-      light.addColorStop(.78, '#153ea9');
-      light.addColorStop(1, '#071b59');
-      ctx.rotate(angle);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, .72 * tilt + .065, .79, 0, 0, PI * 2);
-      ctx.fillStyle = light;
-      ctx.fill();
-      ctx.fillStyle = `rgba(3,20,79,${.25 - z * .17})`;
-      ctx.fill();
-      ctx.lineWidth = .019;
-      ctx.strokeStyle = 'rgba(6,28,99,.68)';
-      ctx.stroke();
-      ctx.translate(-.008, -.008);
-      ctx.lineWidth = .009;
-      ctx.strokeStyle = 'rgba(173,218,255,.7)';
-      ctx.stroke();
-      ctx.restore();
-    }
-    host.append(art);
-  }
-
-  function setupPanelLighting(mount) {
+  function setupPanelTilt(mount) {
     const panel = mount.querySelector('.portfolio-card-bg');
+    const isLogo = mount.classList.contains('logo-mount');
     mount.addEventListener('pointermove', event => {
       if (reduced.matches || event.pointerType !== 'mouse') return;
       const bounds = mount.getBoundingClientRect();
       const x = (event.clientX - bounds.left) / bounds.width;
       const y = (event.clientY - bounds.top) / bounds.height;
+      if (isLogo) {
+        panel.style.setProperty('--shine', (x - 0.5) * 85 + '%');
+        return;
+      }
       panel.style.setProperty('--rx', (0.5 - y) * 9 + 'deg');
       panel.style.setProperty('--ry', (x - 0.5) * 10 + 'deg');
-      panel.style.setProperty('--shine', x * 100 + '% ' + y * 100 + '%');
     });
     mount.addEventListener('pointerleave', () => {
       for (const prop of ['--rx', '--ry', '--shine']) panel.style.removeProperty(prop);
     });
   }
 
-  qa('.studio-sculpture').forEach(drawSculpture);
-  qa('.studio-mount').forEach(setupPanelLighting);
+  qa('.studio-mount').forEach(setupPanelTilt);
+
+  const modal = elements.projectModal;
+  const navigate = direction => {
+    if (modal.classList.contains('zoomed')) return;
+    const action = direction === 1 ? 'next' : 'previous';
+    q(`[data-motion="${action}"], [data-step="${direction}"]`, modal)?.click();
+  };
+  modal.addEventListener('click', event => {
+    const button = event.target.closest('.zoom-art');
+    if (!button) return;
+    const zoom = modal.classList.toggle('zoomed');
+    button.setAttribute('aria-pressed', zoom);
+    button.textContent = zoom ? 'Zoom out −' : 'Zoom in ＋';
+    const frame = q('.modal-hero-img', modal);
+    frame.setAttribute('aria-label','Artwork detail');
+    frame.setAttribute('role','region');
+    frame.tabIndex = zoom ? 0 : -1;
+    if (zoom) frame.focus({preventScroll:true});
+    else button.focus({preventScroll:true});
+  });
+  modal.addEventListener('keydown', event => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    if (event.key === 'ArrowRight') navigate(1);
+    if (event.key === 'ArrowLeft') navigate(-1);
+    if (['+', '=', '-'].includes(event.key)) {
+      const zoom = modal.classList.contains('zoomed');
+      if (zoom === (event.key === '-')) q('.zoom-art', modal)?.click();
+    }
+  });
+  let touch;
+  modal.addEventListener('touchstart', event => {
+    touch = event.touches.length === 1 ? event.touches[0] : null;
+  }, {passive:true});
+  modal.addEventListener('touchcancel', () => { touch = null; }, {passive:true});
+  modal.addEventListener('touchend', event => {
+    if (!touch || window.visualViewport?.scale > 1) return;
+    const dx = event.changedTouches[0].clientX - touch.clientX;
+    const dy = event.changedTouches[0].clientY - touch.clientY;
+    touch = null;
+    if (Math.abs(dx) > Math.max(65, Math.abs(dy) * 2)) navigate(dx < 0 ? 1 : -1);
+  }, {passive:true});
+
+  // Animate the preview over the real board as it decodes. The full image link
+  // and focus target remain in the document throughout the transition.
+  window.transitionArtwork = id => {
+    q('.art-transition', modal)?.remove();
+    if (reduced.matches || !Element.prototype.animate) return;
+    const source = q(`.portfolio-card[data-id="${id}"] img`);
+    const destination = q('.case-study .modal-hero-img-src');
+    if (!source || !destination) return;
+    const from = source.getBoundingClientRect();
+    if (from.bottom < 0 || from.top > innerHeight || !source.naturalWidth) return;
+    const to = destination.getBoundingClientRect();
+    if (!to.width) return;
+    const overlay = source.cloneNode();
+    overlay.setAttribute('aria-hidden','true');
+    overlay.className = 'art-transition';
+    overlay.loading = 'eager';
+    Object.assign(overlay.style, {left:to.left+'px', top:to.top+'px', width:to.width+'px'});
+    modal.append(overlay);
+    const animation = overlay.animate([
+      {transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(${from.width/to.width})`},
+      {transform:'none',opacity:1,offset:.8},
+      {transform:'none',opacity:0}
+    ], {duration:540,easing:'cubic-bezier(.22,1,.36,1)'});
+    animation.onfinish = animation.oncancel = () => overlay.remove();
+  };
 };

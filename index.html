@@ -4,12 +4,17 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="icon" type="image/svg+xml" href="assets/images/ayush-favicon.svg" />
-<title>Ayush Adhikari | Graphic Designer &amp; Brand Identity Designer</title>
-<meta name="description" content="View the portfolio of Ayush Adhikari, a graphic designer in Itahari, Nepal. Explore logo design, brand identity, social media graphics, and posters." />
-<meta name="theme-color" content="#F5F5F2" />
+<title>Ayush Adhikari | Graphic &amp; Brand Identity Designer in Nepal</title>
+<link rel="canonical" href="https://pandasir498.github.io/portfolio/" />
+<meta name="description" content="View the portfolio of Ayush Adhikari, a graphic designer in Itahari, Nepal. Explore logo design, brand identity, and posters." />
+<meta name="theme-color" content="#F5F4F0" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Ayush Adhikari | Graphic Designer &amp; Brand Identity Designer" />
-<meta property="og:description" content="Logo design, brand identity, social media graphics, and posters by Ayush Adhikari in Itahari, Nepal." />
+<meta property="og:title" content="Ayush Adhikari | Graphic &amp; Brand Identity Designer in Nepal" />
+<meta property="og:url" content="https://pandasir498.github.io/portfolio/" />
+<meta property="og:image" content="https://pandasir498.github.io/portfolio/assets/images/share.jpg" />
+<meta property="og:image:alt" content="Ayush Adhikari, graphic and brand identity designer in Nepal" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="og:description" content="Logo design, brand identity, and posters by Ayush Adhikari in Itahari, Nepal." />
 <script>
   // Preserve links shared before the portfolio was split into pages.
   const legacyPages = {
@@ -29,15 +34,34 @@
   } catch {
     document.documentElement.dataset.theme = 'light';
   }
+
+  try {
+    if (!location.hash && !location.search.includes('project=') &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+        !sessionStorage.getItem('ayush-intro')) {
+      document.documentElement.classList.add('intro-pending');
+      setTimeout(() => document.documentElement.classList.remove('intro-pending'), 2400);
+    }
+  } catch {}
 </script>
 
-<link rel="stylesheet" href="css/style.css?v=20261228-blue" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Ayush Adhikari","jobTitle":"Graphic Designer and Brand Identity Designer","address":{"@type":"PostalAddress","addressLocality":"Itahari","addressCountry":"NP"},"knowsAbout":["Logo Design","Brand Identity","Social Media Design","Poster Design"],"sameAs":["https://www.behance.net/gamerghost2","https://www.linkedin.com/in/panda-sir/","https://www.facebook.com/panda498/"]}</script>
+<link rel="preload" as="image" imagesrcset="assets/images/previews/portrait-540.webp 540w, assets/images/previews/portrait-760.webp 760w, assets/images/previews/portrait-1080.webp 1080w" imagesizes="(max-width: 700px) 87vw, (max-width: 1650px) 38vw, 660px" fetchpriority="high" />
+<link rel="preload" href="assets/fonts/instrument-sans/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/instrument-serif/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="css/style.css?v=20261230-aa" />
+<link rel="stylesheet" href="css/home-motion.css" />
+<script defer src="js/vendor/motion/motion.js" onerror="document.documentElement.classList.remove('intro-pending')"></script>
+<script defer src="js/home-motion.js" onerror="document.documentElement.classList.remove('intro-pending')"></script>
+<link rel="preload" href="assets/fonts/dm-sans/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","url":"https://pandasir498.github.io/portfolio/","image":"https://pandasir498.github.io/portfolio/assets/images/profile/ayush-adhikari.jpg","name":"Ayush Adhikari","jobTitle":"Graphic Designer and Brand Identity Designer","address":{"@type":"PostalAddress","addressLocality":"Itahari","addressCountry":"NP"},"knowsAbout":["Logo Design","Brand Identity","Poster Design"],"sameAs":["https://www.behance.net/gamerghost2","https://www.linkedin.com/in/panda-sir/","https://www.facebook.com/panda498/"]}</script>
 </head>
 <body>
+<div class="intro" aria-hidden="true">
+  <div class="intro-lockup">
+    <div class="intro-mark nav-logo">AA<span>/</span></div>
+    <div class="intro-name"><span>Ayush</span> <span>Adhikari</span></div>
+  </div>
+</div>
 <a class="skip-link" href="#hero">Skip to content</a>
 
 <div id="progress-bar"></div>
@@ -45,7 +69,7 @@
 <nav id="navbar" aria-label="Main navigation">
   <div class="nav-inner">
 
-    <a href="index.html" class="nav-logo" aria-label="Ayush Adhikari home">AA<span>/</span></a>
+    <a href="index.html" class="nav-logo" aria-label="AA/ Ayush Adhikari home">AA<span>/</span></a>
 
     <ul class="nav-links">
       <li><a href="index.html" aria-current="page">Home</a></li>
@@ -58,7 +82,6 @@
 
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
       <span class="theme-toggle-icon" aria-hidden="true">☾</span>
-      <span class="theme-toggle-label">Dark</span>
     </button>
     <button class="nav-burger" id="burgerBtn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navDrawer">
       <span></span><span></span><span></span>
@@ -76,15 +99,81 @@
 </nav>
 
 <main id="hero" tabindex="-1">
-<div class="container hero-inner">
-<div class="hero-content reveal"><p class="hero-eyebrow">Independent graphic designer &mdash; Nepal</p><h1 class="hero-headline"><span>AYUSH</span><span>ADHIKARI<span class="hero-period">.</span></span></h1><div class="hero-bottom"><p class="hero-sub">I build distinctive visual identities for brands that want to be remembered.</p><div class="hero-ctas"><a href="work.html" class="btn-primary">View Selected Work &nearr;</a><a href="contact.html" class="btn-outline">Let&rsquo;s Work Together &nearr;</a></div></div></div>
-<figure class="hero-photo-wrap reveal"><img class="hero-image" src="assets/images/profile/ayush-adhikari-transparent.png" alt="Ayush Adhikari, graphic designer in Nepal" fetchpriority="high"><figcaption>Graphic Designer &amp;<br>Brand Identity Designer</figcaption></figure>
-<div class="hero-note"><span><i class="avail-dot" aria-hidden="true"></i> Available for freelance projects</span><span>Nepal &middot; Working worldwide</span><a href="about.html">About me &nearr;</a></div></div>
+  <div class="container hero-inner grid">
+    <div class="hero-content">
+      <p class="hero-eyebrow micro"><i class="avail-dot"></i>Available for freelance projects</p>
+      <h1 class="hero-headline" aria-label="Ayush Adhikari">
+        <span class="hero-line" aria-hidden="true"><span class="hero-word magnetic">AYUSH</span></span>
+        <span class="hero-line" aria-hidden="true"><span class="hero-word magnetic">ADHIKARI</span><i class="hero-period"></i></span>
+      </h1>
+      <div class="hero-bottom">
+        <p class="hero-sub">Independent graphic designer crafting <em>visual identities</em> for brands around the world.</p>
+        <div class="hero-ctas">
+          <a href="work.html" class="btn-primary">Explore My Work <span aria-hidden="true">↗</span></a>
+          <a href="contact.html" class="btn-outline">Let’s Talk <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </div>
+    <figure class="hero-photo-wrap">
+      <div class="portrait">
+        <img class="hero-image" src="assets/images/previews/portrait-1080.webp" srcset="assets/images/previews/portrait-540.webp 540w, assets/images/previews/portrait-760.webp 760w, assets/images/previews/portrait-1080.webp 1080w" sizes="(max-width: 700px) 87vw, (max-width: 1650px) 38vw, 660px" alt="Ayush Adhikari wearing glasses and a white shirt" width="1080" height="1352" fetchpriority="high">
+      </div>
+      <a class="seal" href="about.html" aria-label="About Ayush Adhikari">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs><path id="orbit" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/></defs>
+          <text><textPath href="#orbit" textLength="276">BRAND IDENTITY • GRAPHIC DESIGN • </textPath></text>
+          <path class="star" d="M60 33v54M33 60h54M41 41l38 38m0-38L41 79"/>
+        </svg>
+      </a>
+    </figure>
+    <div class="hero-note">
+      <span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>Itahari, Nepal <time id="localTime"></time></span>
+      <a class="scroll-link" href="#selected">Scroll to explore <span aria-hidden="true">↓</span></a>
+      <div class="social-links">
+        <a href="https://www.behance.net/gamerghost2" target="_blank" rel="noopener noreferrer">Behance ↗</a>
+        <a href="https://www.linkedin.com/in/panda-sir/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a href="https://www.facebook.com/panda498/" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+      </div>
+    </div>
+  </div>
+  <section class="container selected" id="selected" aria-labelledby="selectedHeading">
+    <p class="section-label">Portfolio / 01 — 03</p>
+    <div class="section-heading"><h2 id="selectedHeading">Selected <em>work.</em></h2><a class="btn-outline" href="work.html">All projects <span>↗</span></a></div>
+    <div class="highlights">
+      <a href="work.html?project=everlast" class="highlight reveal">
+        <div class="art"><img loading="lazy" fetchpriority="low" src="assets/images/previews/7.webp" srcset="assets/images/previews/7-small.webp 520w, assets/images/previews/7.webp 1000w" sizes="(max-width:700px) 59vw,38vw" alt="Monochrome futurist identity board"></div>
+        <span class="micro">01 / Brand identity</span><h3>Everlast <span>↗</span></h3>
+      </a>
+      <a href="work.html?project=flash" class="highlight reveal">
+        <div class="art"><img loading="lazy" fetchpriority="low" src="assets/images/previews/8.webp" srcset="assets/images/previews/8-small.webp 720w, assets/images/previews/8.webp 1100w" sizes="(max-width:700px) 83vw,45vw" alt="Lightning mark and electric green Flash applications"></div>
+        <span class="micro">02 / Logo &amp; visual system</span><h3>Flash <span>↗</span></h3>
+      </a>
+      <a href="work.html?project=5" class="highlight reveal">
+        <div class="art"><img loading="lazy" fetchpriority="low" src="assets/images/previews/5.webp" data-light-src="assets/images/previews/5.webp" data-dark-src="assets/images/previews/5-dark.webp" srcset="assets/images/previews/5-small.webp 720w, assets/images/previews/5.webp 1100w" sizes="(max-width:700px) 83vw,33vw" alt="ELGATO navy and peach packaging and business cards"></div>
+        <span class="micro">03 / Identity &amp; packaging</span><h3>ELGATO <span>↗</span></h3>
+      </a>
+    </div>
+    <div class="expertise grid">
+      <p class="section-label">What I do</p>
+      <div><h2>From the first sketch to the <em>final application.</em></h2>
+      <p>I design logos, brand systems, and posters. I start with what people should remember about a brand, then build a visual language that holds together across print and digital.</p>
+      <a class="btn-outline" href="services.html">Explore services <span>↗</span></a></div>
+    </div>
+  </section>
 </main>
 
 <footer>
   <div class="container footer-inner">
-    <div><p class="footer-logo">AYUSH ADHIKARI</p><p>Graphic Designer &middot; Itahari, Nepal<br>Available worldwide</p></div>
+    <div class="footer-top">
+      <a href="index.html" class="nav-logo" aria-label="AA/ Ayush Adhikari home">AA<span>/</span></a>
+      <span class="micro"><i class="avail-dot"></i>Available worldwide</span>
+      <div class="social-links">
+        <a href="https://www.behance.net/gamerghost2" target="_blank" rel="noopener noreferrer">Behance ↗</a>
+        <a href="https://www.linkedin.com/in/panda-sir/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a href="https://www.facebook.com/panda498/" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+      </div>
+    </div>
+    <p class="footer-logo">AYUSH ADHIKARI<span>.</span></p>
     <div class="footer-links">
       <a href="index.html" aria-current="page">Home</a>
       <a href="about.html">About</a>
@@ -92,11 +181,12 @@
       <a href="work.html">Work</a>
       <a href="how-i-work.html">How I Work</a>
       <a href="contact.html" class="nav-hire">Contact Me</a>
-      <a href="#hero">Back to top &uarr;</a>
+      <a href="#hero">Back to top ↑</a>
     </div>
-    <p class="footer-copy">© <span id="currentYear">2026</span> Ayush Adhikari. Designed with attention to detail.</p>
+    <p class="footer-copy">© <span id="currentYear">2026</span> Ayush Adhikari. Graphic Designer · Itahari, Nepal</p>
   </div>
 </footer>
-<script src="js/script.js?v=20261228-blue"></script>
+<script src="js/interactions.js?v=20261230-ac"></script>
+<script src="js/script.js?v=20261230-ac"></script>
 </body>
 </html>
